@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tasks API Tester</title>
+<style>
+  :root{
+    --bg:#14161a;
+    --panel:#1c1f26;
+    --line:#2a2e37;
+    --text:#e8e9ec;
+    --muted:#8a8f9c;
+    --accent:#5b8cff;
+    --ok:#3ecf8e;
+    --warn:#ffb454;
+    --danger:#ff6b6b;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:var(--font); background:var(--bg); color:var(--text);
+    display:flex; flex-direction:column; height:100vh;
+  }
+  header{
+    padding:14px 20px; border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  header h1{font-size:15px; font-weight:600; margin:0; letter-spacing:.2px;}
+  header input{
+    background:var(--panel); border:1px solid var(--line); color:var(--text);
+    padding:7px 10px; border-radius:6px; font-size:13px; width:280px;
+  }
+  header .status{font-size:12px; color:var(--muted); margin-left:auto;}
+  header .status.ok{color:var(--ok);}
+  header .status.err{color:var(--danger);}
+
+  main{flex:1; display:flex; overflow:hidden;}
+  .col-left{
+    width:340px; border-right:1px solid var(--line); padding:16px;
+    overflow-y:auto; flex-shrink:0;
+  }
+  .col-right{flex:1; padding:16px; overflow-y:auto;}
+
+  .views{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;}
+  .views button{
+    background:var(--panel); border:1px solid var(--line); color:var(--text);
+    padding:6px 10px; border-radius:6px; font-size:12px; cursor:pointer;
+  }
+  .views button.active{border-color:var(--accent); color:var(--accent);}
+  .views button:hover{border-color:var(--accent);}
+
+  form.create{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:14px; display:flex; flex-direction:column; gap:8px;
+  }
+  form.create h2{font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:0 0 4px;}
+  form.create input, form.create select, form.create textarea{
+    background:#161920; border:1px solid var(--line); color:var(--text);
+    padding:8px 9px; border-radius:6px; font-size:13px; font-family:inherit; width:100%;
+  }
+  form.create textarea{resize:vertical; min-height:50px;}
+  form.create button{
+    margin-top:4px; background:var(--accent); border:none; color:#0d0f13;
+    font-weight:600; padding:9px; border-radius:6px; cursor:pointer; font-size:13px;
+  }
+  form.create button:hover{opacity:.9;}
+
+  .task-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:12px 14px; margin-bottom:10px; display:flex; gap:12px; align-items:flex-start;
+  }
+  .task-card.completed{opacity:.5;}
+  .task-card .check{
+    width:18px; height:18px; border-radius:50%; border:2px solid var(--muted);
+    cursor:pointer; flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center;
+  }
+  .task-card.completed .check{background:var(--ok); border-color:var(--ok);}
+  .task-card .check::after{content:"✓"; font-size:11px; color:#0d0f13; display:none;}
+  .task-card.completed .check::after{display:block;}
+  .task-body{flex:1; min-width:0;}
+  .task-title{font-size:14px; font-weight:500; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .task-card.completed .task-title{text-decoration:line-through;}
+  .task-notes{font-size:12px; color:var(--muted); margin-top:4px; white-space:pre-wrap;}
+  .badge{
+    font-size:10px; padding:2px 7px; border-radius:20px; border:1px solid var(--line);
+    color:var(--muted); text-transform:uppercase; letter-spacing:.3px;
+  }
+  .badge.priority-HIGH{color:var(--warn); border-color:var(--warn);}
+  .badge.priority-URGENT{color:var(--danger); border-color:var(--danger);}
+  .badge.priority-LOW{color:var(--muted);}
+  .badge.due{color:var(--accent); border-color:var(--accent);}
+  .meta-row{font-size:11px; color:var(--muted); margin-top:6px; display:flex; gap:10px; flex-wrap:wrap;}
+  .actions{display:flex; gap:6px; flex-shrink:0;}
+  .actions button{
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    width:28px; height:28px; border-radius:6px; cursor:pointer; font-size:13px;
+  }
+  .actions button:hover{border-color:var(--accent); color:var(--accent);}
+  .actions button.danger:hover{border-color:var(--danger); color:var(--danger);}
+  .actions button.star.active{color:var(--warn); border-color:var(--warn);}
+
+  .empty{color:var(--muted); font-size:13px; padding:30px; text-align:center;}
+  .log{
+    font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11px;
+    background:#0f1116; border:1px solid var(--line); border-radius:6px;
+    padding:10px; margin-top:16px; max-height:140px; overflow-y:auto; color:var(--muted);
+  }
+  .log div{margin-bottom:3px;}
+  .log .err{color:var(--danger);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Tasks API Tester</h1>
+  <input id="baseUrl" value="http://localhost:8080/api/tasks" />
+  <button onclick="loadTasks()" style="background:var(--panel);border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;font-size:12px;">Connect / Refresh</button>
+  <span class="status" id="status">not connected</span>
+</header>
+
+<main>
+  <div class="col-left">
+    <div class="views">
+      <button class="active" onclick="setView('all', this)">All</button>
+      <button onclick="setView('my-day', this)">My Day</button>
+      <button onclick="setView('important', this)">Important</button>
+      <button onclick="setView('planned', this)">Planned</button>
+    </div>
+
+    <form class="create" onsubmit="createTask(event)">
+      <h2>New Task</h2>
+      <input id="f-title" placeholder="Title" required />
+      <textarea id="f-notes" placeholder="Notes (optional)"></textarea>
+      <input id="f-due" type="date" />
+      <input id="f-reminder" type="datetime-local" />
+      <select id="f-priority">
+        <option value="LOW">Low</option>
+        <option value="MEDIUM" selected>Medium</option>
+        <option value="HIGH">High</option>
+        <option value="URGENT">Urgent</option>
+      </select>
+      <button type="submit">Add Task</button>
+    </form>
+
+    <div class="log" id="log"><div>Ready. Set base URL and click Connect.</div></div>
+  </div>
+
+  <div class="col-right" id="taskList">
+    <div class="empty">No tasks loaded yet.</div>
+  </div>
+</main>
+
+<script>
+let currentView = 'all';
+
+function baseUrl(){ return document.getElementById('baseUrl').value.replace(/\/$/, ''); }
+
+function log(msg, isErr){
+  const el = document.getElementById('log');
+  const d = document.createElement('div');
+  if(isErr) d.className = 'err';
+  d.textContent = new Date().toLocaleTimeString() + '  ' + msg;
+  el.prepend(d);
+}
+
+function setStatus(ok, msg){
+  const s = document.getElementById('status');
+  s.textContent = msg;
+  s.className = 'status ' + (ok ? 'ok' : 'err');
+}
+
+async function api(path, options={}){
+  const url = baseUrl() + path;
+  try{
+    const res = await fetch(url, {
+      headers: {'Content-Type':'application/json'},
+      ...options
+    });
+    if(!res.ok){
+      const text = await res.text().catch(()=> '');
+      throw new Error(`${res.status} ${res.statusText} ${text}`);
+    }
+    setStatus(true, 'connected');
+    if(res.status === 204) return null;
+    return await res.json();
+  }catch(err){
+    setStatus(false, 'error');
+    log(`${options.method||'GET'} ${path} → ${err.message}`, true);
+    throw err;
+  }
+}
+
+function setView(view, btn){
+  currentView = view;
+  document.querySelectorAll('.views button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  loadTasks();
+}
+
+async function loadTasks(){
+  const path = currentView === 'all' ? '' : `/views/${currentView}`;
+  try{
+    const tasks = await api(path);
+    log(`loaded ${tasks.length} task(s) [${currentView}]`);
+    render(tasks);
+  }catch(e){ /* already logged */ }
+}
+
+function render(tasks){
+  const container = document.getElementById('taskList');
+  if(!tasks || tasks.length === 0){
+    container.innerHTML = '<div class="empty">Nothing here.</div>';
+    return;
+  }
+  container.innerHTML = '';
+  tasks.forEach(t=>{
+    const card = document.createElement('div');
+    card.className = 'task-card' + (t.completed ? ' completed' : '');
+    card.innerHTML = `
+      <div class="check" onclick="toggle('${t.id}','complete')"></div>
+      <div class="task-body">
+        <div class="task-title">
+          ${escapeHtml(t.title)}
+          <span class="badge priority-${t.priority}">${t.priority}</span>
+        </div>
+        ${t.notes ? `<div class="task-notes">${escapeHtml(t.notes)}</div>` : ''}
+        <div class="meta-row">
+          ${t.dueDate ? `<span class="badge due">Due ${t.dueDate}</span>` : ''}
+          ${t.reminderAt ? `<span>⏰ ${t.reminderAt.replace('T',' ')}</span>` : ''}
+          ${t.myDayDate ? `<span>☀ My Day</span>` : ''}
+          <span>id: ${t.id.slice(0,8)}…</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="star ${t.important ? 'active' : ''}" title="Important" onclick="toggle('${t.id}','important')">★</button>
+        <button title="My Day" onclick="toggle('${t.id}','my-day')">☀</button>
+        <button class="danger" title="Delete" onclick="remove('${t.id}')">✕</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+async function createTask(e){
+  e.preventDefault();
+  const body = {
+    title: document.getElementById('f-title').value,
+    notes: document.getElementById('f-notes').value || null,
+    dueDate: document.getElementById('f-due').value || null,
+    reminderAt: document.getElementById('f-reminder').value || null,
+    priority: document.getElementById('f-priority').value
+  };
+  try{
+    const created = await api('', {method:'POST', body: JSON.stringify(body)});
+    log(`created task "${created.title}"`);
+    e.target.reset();
+    document.getElementById('f-priority').value = 'MEDIUM';
+    loadTasks();
+  }catch(err){ /* already logged */ }
+}
+
+async function toggle(id, kind){
+  try{
+    await api(`/${id}/${kind}`, {method:'PATCH'});
+    log(`toggled ${kind} on ${id.slice(0,8)}…`);
+    loadTasks();
+  }catch(err){ /* already logged */ }
+}
+
+async function remove(id){
+  if(!confirm('Delete this task?')) return;
+  try{
+    await api(`/${id}`, {method:'DELETE'});
+    log(`deleted ${id.slice(0,8)}…`);
+    loadTasks();
+  }catch(err){ /* already logged */ }
+}
+</script>
+</body>
+</html>
