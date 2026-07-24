@@ -2,148 +2,156 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Notes</title>
+  <title>Homelab · Notes</title>
   <style>
-    :root {
-      --bg: #121820;
-      --panel: #1B2431;
-      --card: #27374D;
-      --border: #35475E;
-      --accent: #526D82;
-      --text-muted: #9DB2BF;
-      --text-light: #DDE6ED;
-      --ok: #3ecf8e;
-      --danger: #ff6b6b;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    :root{
+      --bg-base:#0b0d12;
+      --glass:rgba(22,26,34,0.55);
+      --line:rgba(255,255,255,0.08);
+      --line-strong:rgba(255,255,255,0.14);
+      --text:#eef0f4;
+      --muted:#8b90a0;
+      --accent:#34d399;
+      --accent-blue:#5b9dff;
+      --accent-amber:#e8b64c;
+      --accent-red:#ff6b6b;
+      --font:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --radius:16px;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; font-family: var(--font); background: var(--bg); color: var(--text-light);
-      min-height: 100vh; display: flex; flex-direction: column;
-    }
-    svg { flex-shrink: 0; fill: currentColor; }
-
-    header {
-      padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    }
-    header h1 { font-size: 16px; font-weight: 600; margin: 0; color: var(--text-light); display: flex; align-items: center; gap: 8px; }
-    header input {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text-light);
-      padding: 8px 12px; border-radius: 6px; font-size: 13px; width: 280px;
-    }
-    header input:focus { outline: none; border-color: var(--accent); }
-
-    .btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text-light);
-      padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s ease;
-    }
-    .btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-    header .status { font-size: 12px; color: var(--text-muted); margin-left: auto; display: flex; align-items: center; gap: 6px; }
-    header .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
-    header .status.ok .status-dot { background: var(--ok); }
-    header .status.err .status-dot { background: var(--danger); }
-
-    .board {
-      padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 20px; flex: 1; align-content: flex-start;
+    *{box-sizing:border-box;}
+    html,body{height:100%;}
+    body{
+      margin:0; font-family:var(--font); color:var(--text); display:flex; min-height:100vh;
+      background:
+              url('images/bg.jpg') center/cover fixed;
     }
 
-    .note-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-      padding: 16px; position: relative; display: flex; flex-direction: column; height: 220px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: border-color 0.15s ease;
+    aside{
+      width:230px; flex-shrink:0; padding:22px 16px;
+      background:var(--glass); backdrop-filter:blur(12px) saturate(130%); -webkit-backdrop-filter:blur(12px) saturate(130%);
+      border-right:1px solid var(--line); display:flex; flex-direction:column;
+      position:sticky; top:0; height:100vh;
     }
-    .note-card:focus-within { border-color: var(--accent); }
+    .brand{display:flex; align-items:center; gap:10px; padding:6px 8px 26px;}
+    .brand .mark{width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, var(--accent), var(--accent-blue)); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+    .brand .mark svg{width:20px; height:20px;}
+    .brand .label .title{font-size:14px; font-weight:700;}
+    .brand .label .sub{font-size:10px; color:var(--muted); letter-spacing:.8px; text-transform:uppercase;}
+    nav{display:flex; flex-direction:column; gap:4px;}
+    nav a{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:500; transition:background .12s, color .12s;}
+    nav a svg{width:18px; height:18px; flex-shrink:0;}
+    nav a:hover{background:rgba(255,255,255,0.05); color:var(--text);}
+    nav a.active{background:linear-gradient(135deg, rgba(52,211,153,0.18), rgba(52,211,153,0.06)); color:var(--accent); border:1px solid rgba(52,211,153,0.25);}
+    .sidebar-footer{margin-top:auto; display:flex; align-items:center; gap:8px; padding:10px 12px; font-size:12px; color:var(--muted);}
+    .dot{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent);}
 
-    .note-card textarea {
-      flex: 1; width: 100%; background: transparent; border: none; resize: none;
-      font-family: inherit; font-size: 14px; color: var(--text-light); line-height: 1.5;
-      outline: none; padding: 0;
-    }
-    .note-card textarea::placeholder { color: var(--text-muted); }
+    main{flex:1; padding:32px 40px 60px;}
+    .eyebrow{font-size:12px; letter-spacing:1.2px; color:var(--muted); text-transform:uppercase; font-weight:600;}
+    h1{font-size:32px; font-weight:700; margin:6px 0 10px; letter-spacing:-.3px;}
+    p.subtitle{color:var(--muted); font-size:14.5px; margin:0 0 26px; max-width:600px;}
+    .conn-status{font-size:11px; color:var(--muted); margin:-14px 0 22px;}
+    .conn-status.err{color:var(--accent-red);}
 
-    .note-footer {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05);
+    .board{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:16px;}
+
+    .note-card{
+      border-radius:var(--radius); padding:18px; min-height:150px; position:relative;
+      display:flex; flex-direction:column; border:1px solid var(--line-strong);
+      backdrop-filter:blur(10px) saturate(140%); -webkit-backdrop-filter:blur(10px) saturate(140%);
     }
 
-    .swatches { display: flex; gap: 6px; }
-    .swatch {
-      width: 14px; height: 14px; border-radius: 50%; cursor: pointer;
-      border: 1px solid rgba(255,255,255,0.2); transition: transform 0.1s ease;
+    .compose{
+      background:var(--glass); border:1px solid var(--line);
     }
-    .swatch:hover { transform: scale(1.2); }
-    .swatch.active { ring: 2px solid var(--text-light); border-color: transparent; }
+    .compose textarea{
+      flex:1; background:transparent; border:none; resize:none; color:var(--text);
+      font-family:inherit; font-size:14px; outline:none; padding:0; min-height:70px;
+    }
+    .compose textarea::placeholder{color:var(--muted);}
+    .compose-footer{display:flex; align-items:center; justify-content:space-between; margin-top:12px;}
+    .swatches{display:flex; gap:6px;}
+    .swatch{width:16px; height:16px; border-radius:50%; cursor:pointer; border:2px solid transparent;}
+    .swatch.active{border-color:rgba(255,255,255,0.6);}
+    .add-btn{
+      background:linear-gradient(135deg, var(--accent), #22b98a); border:none; color:#06110c;
+      font-weight:700; padding:7px 14px; border-radius:20px; cursor:pointer; font-size:12.5px;
+      display:flex; align-items:center; gap:5px;
+    }
+    .add-btn svg{width:12px; height:12px;}
+    .add-btn:hover{opacity:.9;}
 
-    .note-actions { display: flex; gap: 6px; }
-    .note-btn {
-      background: var(--panel); border: 1px solid var(--border); color: var(--text-muted);
-      padding: 6px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-      transition: all 0.15s ease;
+    .note-content{
+      flex:1; font-size:14px; line-height:1.5; outline:none; white-space:pre-wrap; word-break:break-word;
     }
-    .note-btn:hover { border-color: var(--accent); color: var(--text-light); }
-    .note-btn.pin.active { color: #ffb454; border-color: #ffb454; background: rgba(255,180,84,0.1); }
-    .note-btn.danger:hover { color: var(--danger); border-color: var(--danger); background: rgba(255,107,107,0.1); }
+    .note-pin{
+      position:absolute; top:12px; right:14px; width:14px; height:14px; color:var(--accent-amber); display:none;
+    }
+    .note-card.pinned .note-pin{display:block;}
 
-    .add-note-card {
-      background: rgba(27, 36, 49, 0.5); border: 2px dashed var(--border); border-radius: 8px;
-      height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: var(--text-muted); font-size: 14px; font-weight: 500; cursor: pointer; gap: 8px;
-      transition: all 0.15s ease;
+    .note-toolbar{
+      display:flex; align-items:center; justify-content:space-between; margin-top:14px;
+      opacity:0; transition:opacity .12s;
     }
-    .add-note-card:hover { border-color: var(--accent); color: var(--text-light); background: var(--panel); }
+    .note-card:hover .note-toolbar{opacity:1;}
+    .note-toolbar .swatches .swatch{width:12px; height:12px;}
+    .note-toolbar .icon-btns{display:flex; gap:4px;}
+    .note-toolbar button{
+      background:rgba(0,0,0,0.15); border:none; cursor:pointer; padding:5px; border-radius:6px;
+      display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.6);
+    }
+    .note-toolbar button svg{width:13px; height:13px;}
+    .note-toolbar button:hover{color:#fff; background:rgba(0,0,0,0.3);}
+    .note-toolbar button.pin-btn.active{color:var(--accent-amber);}
+    .note-toolbar button.pin-btn.active svg{fill:var(--accent-amber);}
 
-    .saved-flash {
-      position: absolute; top: 12px; right: 12px; font-size: 10px; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.5px; opacity: 0; transition: opacity 0.3s ease;
-    }
-    .saved-flash.show { opacity: 1; }
+    .empty-note{color:var(--muted); font-size:13px; grid-column:1/-1; padding:30px; text-align:center;}
   </style>
 </head>
 <body>
 
-<header>
-  <h1>
-    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-    Notes
-  </h1>
-  <input id="baseUrl" value="http://localhost:8080/api/notes" />
-  <button class="btn" onclick="loadNotes()">
-    <svg width="14" height="14" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-    Connect / Refresh
-  </button>
-  <span class="status" id="status"><span class="status-dot"></span><span id="statusText">not connected</span></span>
-</header>
-
-<div class="board" id="board">
-  <div class="add-note-card" onclick="createNote()">
-    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-    <span>Create Note</span>
+<aside>
+  <div class="brand">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#06110c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r="0.8" fill="#06110c" stroke="none"/><circle cx="7" cy="16.5" r="0.8" fill="#06110c" stroke="none"/></svg></div>
+    <div class="label"><div class="title">Homelab</div><div class="sub">Command Center</div></div>
   </div>
-</div>
+  <nav>
+    <a href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+    <a href="tasks-api-tester.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>Tasks</a>
+    <a href="notes-board.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 16h5"/></svg>Notes</a>
+    <a href="nas-browser.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="7" rx="1.5"/><rect x="2.5" y="13" width="19" height="7" rx="1.5"/><circle cx="6.5" cy="7.5" r="0.6" fill="currentColor" stroke="none"/><circle cx="6.5" cy="16.5" r="0.6" fill="currentColor" stroke="none"/></svg>NAS</a>
+  </nav>
+  <div class="sidebar-footer"><span class="dot"></span><span>All systems nominal</span></div>
+</aside>
+
+<main>
+  <div class="eyebrow">CAPTURE</div>
+  <h1>Notes</h1>
+  <p class="subtitle">Quick thoughts, pinned reminders, and whatever else you need to remember.</p>
+  <div class="conn-status" id="status">not connected</div>
+
+  <div class="board" id="board"></div>
+</main>
 
 <script>
-  const COLORS = ['#27374D', '#1B2431', '#2C3A4E', '#1E2D3D', '#344459'];
+  const API = 'http://localhost:8080/api/notes';
+  const COLORS = [
+    {hex:'#1e6f5c', name:'green'},
+    {hex:'#2f5aa8', name:'blue'},
+    {hex:'#8a6a1f', name:'amber'},
+    {hex:'#7a2b3a', name:'red'}
+  ];
   let notes = [];
+  let composeColor = COLORS[0].hex;
   let saveTimers = {};
-
-  function baseUrl(){ return document.getElementById('baseUrl').value.replace(/\/$/, ''); }
 
   function setStatus(ok, msg){
     const s = document.getElementById('status');
-    document.getElementById('statusText').textContent = msg;
-    s.className = 'status ' + (ok ? 'ok' : 'err');
+    s.textContent = msg;
+    s.className = 'conn-status' + (ok ? '' : ' err');
   }
 
   async function api(path, options={}){
-    const res = await fetch(baseUrl() + path, {
-      headers: {'Content-Type':'application/json'},
-      ...options
-    });
+    const res = await fetch(API + path, {headers:{'Content-Type':'application/json'}, ...options});
     if(!res.ok) throw new Error(res.status + ' ' + res.statusText);
     setStatus(true, 'connected');
     if(res.status === 204) return null;
@@ -153,116 +161,113 @@
   async function loadNotes(){
     try{
       notes = await api('');
-      render();
     }catch(e){
-      setStatus(false, 'error — server unreachable');
+      setStatus(false, 'offline — check the server');
+      notes = [];
     }
-  }
-
-  async function createNote(){
-    try{
-      const color = COLORS[0];
-      const created = await api('', {method:'POST', body: JSON.stringify({content:'', color})});
-      notes.unshift(created);
-      render();
-      setTimeout(()=>{
-        const ta = document.querySelector(`[data-id="${created.id}"] textarea`);
-        if(ta) ta.focus();
-      }, 30);
-    }catch(e){ setStatus(false, 'error creating note'); }
-  }
-
-  function scheduleSave(id, content){
-    clearTimeout(saveTimers[id]);
-    saveTimers[id] = setTimeout(async ()=>{
-      try{
-        await api(`/${id}`, {method:'PUT', body: JSON.stringify({content})});
-        flashSaved(id);
-      }catch(e){ setStatus(false, 'error saving'); }
-    }, 500);
-  }
-
-  function flashSaved(id){
-    const el = document.querySelector(`[data-id="${id}"] .saved-flash`);
-    if(!el) return;
-    el.classList.add('show');
-    setTimeout(()=> el.classList.remove('show'), 900);
-  }
-
-  async function setColor(id, color){
-    const note = notes.find(n=>n.id===id);
-    if(note) note.color = color;
     render();
-    try{ await api(`/${id}`, {method:'PUT', body: JSON.stringify({color})}); }
-    catch(e){ setStatus(false, 'error saving color'); }
-  }
-
-  async function togglePin(id){
-    try{
-      const updated = await api(`/${id}/pin`, {method:'PATCH'});
-      notes = notes.map(n=> n.id===id ? updated : n);
-      notes.sort((a,b)=> (b.pinned - a.pinned) || (new Date(b.updatedAt)-new Date(a.updatedAt)));
-      render();
-    }catch(e){ setStatus(false, 'error pinning'); }
-  }
-
-  async function deleteNote(id){
-    if(!confirm('Delete this note?')) return;
-    try{
-      await api(`/${id}`, {method:'DELETE'});
-      notes = notes.filter(n=>n.id!==id);
-      render();
-    }catch(e){ setStatus(false, 'error deleting'); }
   }
 
   function render(){
     const board = document.getElementById('board');
     board.innerHTML = '';
 
-    notes.forEach(n=>{
-      const div = document.createElement('div');
-      div.className = 'note-card';
-      div.dataset.id = n.id;
-      if(n.color) div.style.backgroundColor = n.color;
+    // Compose card
+    const compose = document.createElement('div');
+    compose.className = 'note-card compose';
+    compose.innerHTML = `
+    <textarea id="composeText" placeholder="Write a note..."></textarea>
+    <div class="compose-footer">
+      <div class="swatches" id="composeSwatches"></div>
+      <button class="add-btn" onclick="createNote()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add
+      </button>
+    </div>
+  `;
+    board.appendChild(compose);
 
-      div.innerHTML = `
-      <span class="saved-flash">Saved</span>
-      <textarea placeholder="Write a note...">${escapeHtml(n.content||'')}</textarea>
-      <div class="note-footer">
-        <div class="swatches">
-          ${COLORS.map(c=>`<div class="swatch ${c===n.color?'active':''}" style="background:${c}" onclick="setColor('${n.id}','${c}')"></div>`).join('')}
-        </div>
-        <div class="note-actions">
-          <button class="note-btn pin ${n.pinned?'active':''}" title="Pin Note" onclick="togglePin('${n.id}')">
-            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M16 9V4l1 0V2H7v2l1 0v5L6 11v2h5v7l1 1 1-1v-7h5v-2l-2-2z"/></svg>
+    const swEl = compose.querySelector('#composeSwatches');
+    COLORS.forEach(c=>{
+      const s = document.createElement('div');
+      s.className = 'swatch' + (c.hex===composeColor ? ' active' : '');
+      s.style.background = c.hex;
+      s.onclick = ()=>{ composeColor = c.hex; render(); document.getElementById('composeText').focus(); };
+      swEl.appendChild(s);
+    });
+
+    if(notes.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.textContent = 'No notes yet — write your first one above.';
+      board.appendChild(empty);
+      return;
+    }
+
+    notes.forEach(n=>{
+      const card = document.createElement('div');
+      card.className = 'note-card' + (n.pinned ? ' pinned' : '');
+      card.style.background = n.color;
+      card.dataset.id = n.id;
+
+      card.innerHTML = `
+      <svg class="note-pin" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.5 5.5L19 9l-4 3.5L16 18l-4-3-4 3 1-5.5L5 9l5.5-1.5z"/></svg>
+      <div class="note-content" contenteditable="true" spellcheck="false">${escapeHtml(n.content||'')}</div>
+      <div class="note-toolbar">
+        <div class="swatches">${COLORS.map(c=>`<div class="swatch ${c.hex===n.color?'active':''}" style="background:${c.hex}" onclick="setColor('${n.id}','${c.hex}')"></div>`).join('')}</div>
+        <div class="icon-btns">
+          <button class="pin-btn ${n.pinned?'active':''}" onclick="togglePin('${n.id}')" title="Pin">
+            <svg viewBox="0 0 24 24" fill="${n.pinned?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l1.5 5.5L19 9l-4 3.5L16 18l-4-3-4 3 1-5.5L5 9l5.5-1.5z"/></svg>
           </button>
-          <button class="note-btn danger" title="Delete Note" onclick="deleteNote('${n.id}')">
-            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+          <button onclick="deleteNote('${n.id}')" title="Delete">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6h12z"/></svg>
           </button>
         </div>
       </div>
     `;
 
-      const ta = div.querySelector('textarea');
-      ta.addEventListener('input', ()=> scheduleSave(n.id, ta.value));
+      const contentEl = card.querySelector('.note-content');
+      contentEl.addEventListener('input', ()=> scheduleSave(n.id, contentEl.textContent));
 
-      board.appendChild(div);
+      board.appendChild(card);
     });
-
-    const addBtn = document.createElement('div');
-    addBtn.className = 'add-note-card';
-    addBtn.onclick = createNote;
-    addBtn.innerHTML = `
-    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-    <span>Create Note</span>
-  `;
-    board.appendChild(addBtn);
   }
 
   function escapeHtml(str){
-    const d = document.createElement('div');
-    d.textContent = str;
-    return d.innerHTML;
+    const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+  }
+
+  async function createNote(){
+    const content = document.getElementById('composeText').value.trim();
+    if(!content) return;
+    try{
+      await api('', {method:'POST', body: JSON.stringify({content, color: composeColor})});
+      loadNotes();
+    }catch(e){ setStatus(false, 'error creating note'); }
+  }
+
+  function scheduleSave(id, content){
+    clearTimeout(saveTimers[id]);
+    saveTimers[id] = setTimeout(async ()=>{
+      try{ await api(`/${id}`, {method:'PUT', body: JSON.stringify({content})}); }
+      catch(e){ setStatus(false, 'error saving'); }
+    }, 500);
+  }
+
+  async function setColor(id, color){
+    try{ await api(`/${id}`, {method:'PUT', body: JSON.stringify({color})}); loadNotes(); }
+    catch(e){ setStatus(false, 'error saving color'); }
+  }
+
+  async function togglePin(id){
+    try{ await api(`/${id}/pin`, {method:'PATCH'}); loadNotes(); }
+    catch(e){ setStatus(false, 'error pinning'); }
+  }
+
+  async function deleteNote(id){
+    if(!confirm('Delete this note?')) return;
+    try{ await api(`/${id}`, {method:'DELETE'}); loadNotes(); }
+    catch(e){ setStatus(false, 'error deleting'); }
   }
 
   loadNotes();

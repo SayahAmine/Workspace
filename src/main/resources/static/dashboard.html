@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Homelab · Command Center</title>
+<style>
+  :root{
+    --bg-base:#0b0d12;
+    --glass:rgba(22,26,34,0.55);
+    --glass-strong:rgba(28,33,43,0.72);
+    --line:rgba(255,255,255,0.08);
+    --line-strong:rgba(255,255,255,0.14);
+    --text:#eef0f4;
+    --muted:#8b90a0;
+    --accent:#34d399;
+    --accent-blue:#5b9dff;
+    --accent-amber:#e8b64c;
+    --danger:#ff6b6b;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:var(--font); color:var(--text);
+    /* Swap this background-image for your mountain photo.
+       Panels use backdrop-filter, so any image behind them will blur through. */
+    background: url('images/bg.jpg') center/cover fixed;
+    background-size:cover;
+    background-attachment:fixed;
+    min-height:100vh;
+    display:flex;
+  }
+
+  /* ---------- Sidebar ---------- */
+  aside{
+    width:230px; flex-shrink:0; padding:22px 16px;
+    background:var(--glass);
+    backdrop-filter:blur(22px) saturate(140%);
+    -webkit-backdrop-filter:blur(22px) saturate(140%);
+    border-right:1px solid var(--line);
+    display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:6px 8px 26px;}
+  .brand .mark{
+    width:36px; height:36px; border-radius:10px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-blue));
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .brand .mark svg{width:20px; height:20px;}
+  .brand .label{line-height:1.2;}
+  .brand .label .title{font-size:14px; font-weight:700; letter-spacing:.2px;}
+  .brand .label .sub{font-size:10px; color:var(--muted); letter-spacing:.8px; text-transform:uppercase;}
+
+  nav{display:flex; flex-direction:column; gap:4px;}
+  nav a{
+    display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px;
+    color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:500;
+    transition:background .12s, color .12s;
+  }
+  nav a svg{width:18px; height:18px; flex-shrink:0;}
+  nav a:hover{background:rgba(255,255,255,0.05); color:var(--text);}
+  nav a.active{
+    background:linear-gradient(135deg, rgba(52,211,153,0.18), rgba(52,211,153,0.06));
+    color:var(--accent); border:1px solid rgba(52,211,153,0.25);
+  }
+
+  .sidebar-footer{margin-top:auto; display:flex; align-items:center; gap:8px; padding:10px 12px; font-size:12px; color:var(--muted);}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent);}
+
+  /* ---------- Main ---------- */
+  main{flex:1; padding:32px 40px 60px; overflow-y:auto;}
+
+  .eyebrow{font-size:12px; letter-spacing:1.2px; color:var(--muted); text-transform:uppercase; font-weight:600;}
+  h1.greeting{font-size:32px; font-weight:700; margin:6px 0 10px; letter-spacing:-.3px;}
+  p.subtitle{color:var(--muted); font-size:14.5px; line-height:1.6; max-width:640px; margin:0 0 28px;}
+
+  .card-row{display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:26px;}
+  .app-card{
+    background:var(--glass); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+    text-decoration:none; color:var(--text); display:flex; flex-direction:column; gap:14px;
+    transition:transform .15s, border-color .15s;
+    position:relative; overflow:hidden;
+  }
+  .app-card:hover{transform:translateY(-2px); border-color:var(--line-strong);}
+  .app-card .top-row{display:flex; align-items:center; justify-content:space-between;}
+  .app-card .icon-wrap{
+    width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  }
+  .app-card .icon-wrap svg{width:19px; height:19px;}
+  .app-card .arrow{color:var(--muted); opacity:.6;}
+  .app-card .arrow svg{width:14px; height:14px;}
+  .app-card .name{font-size:14.5px; font-weight:600;}
+  .app-card .stat{font-size:12px; color:var(--muted); margin-top:2px;}
+
+  .icon-tasks{background:rgba(52,211,153,0.15); color:var(--accent);}
+  .icon-notes{background:rgba(91,157,255,0.15); color:var(--accent-blue);}
+  .icon-nas{background:rgba(232,182,76,0.15); color:var(--accent-amber);}
+  .icon-metrics{background:rgba(255,255,255,0.08); color:var(--text);}
+
+  .grid-main{display:grid; grid-template-columns:1.6fr 1fr; gap:18px; align-items:start;}
+
+  .panel{
+    background:var(--glass); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 22px; backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+  }
+  .panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .panel-head .title{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600;}
+  .panel-head .title svg{width:16px; height:16px; color:var(--muted);}
+  .panel-head .meta{font-size:11.5px; color:var(--muted);}
+
+  /* Calendar */
+  .cal-grid{display:grid; grid-template-columns:repeat(7, 1fr); gap:6px;}
+  .cal-grid .dow{font-size:11px; color:var(--muted); text-align:center; padding-bottom:6px; font-weight:600;}
+  .cal-cell{
+    aspect-ratio:1/0.82; border-radius:9px; display:flex; align-items:flex-start; justify-content:flex-start;
+    padding:7px; font-size:12.5px; color:var(--text); position:relative;
+  }
+  .cal-cell.empty{visibility:hidden;}
+  .cal-cell.today{background:linear-gradient(135deg, var(--accent), #22b98a); color:#06110c; font-weight:700;}
+  .cal-cell .task-dot{
+    position:absolute; bottom:6px; right:7px; width:5px; height:5px; border-radius:50%; background:var(--accent-blue);
+  }
+  .cal-cell.today .task-dot{background:#06110c;}
+
+  /* System / Storage stat rows */
+  .stat-row{margin-bottom:14px;}
+  .stat-row:last-child{margin-bottom:0;}
+  .stat-row .row-top{display:flex; align-items:center; justify-content:space-between; font-size:12.5px; margin-bottom:6px;}
+  .stat-row .row-top .label{display:flex; align-items:center; gap:7px; color:var(--muted);}
+  .stat-row .row-top .label svg{width:13px; height:13px;}
+  .stat-row .row-top .value{font-weight:600; font-variant-numeric:tabular-nums;}
+  .bar-track{height:6px; border-radius:4px; background:rgba(255,255,255,0.07); overflow:hidden;}
+  .bar-fill{height:100%; border-radius:4px;}
+  .bar-fill.green{background:linear-gradient(90deg, #22b98a, var(--accent));}
+  .bar-fill.blue{background:linear-gradient(90deg, #3b7ee0, var(--accent-blue));}
+  .bar-fill.amber{background:linear-gradient(90deg, #c98f2e, var(--accent-amber));}
+
+  .status-pill{
+    font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase;
+    padding:3px 9px; border-radius:20px; background:rgba(52,211,153,0.15); color:var(--accent);
+    display:flex; align-items:center; gap:5px;
+  }
+  .status-pill::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--accent);}
+
+  .side-stack{display:flex; flex-direction:column; gap:18px;}
+
+  .note-placeholder{font-size:11.5px; color:var(--muted); margin-top:14px; line-height:1.5;}
+
+  @media (max-width: 980px){
+    .card-row{grid-template-columns:repeat(2,1fr);}
+    .grid-main{grid-template-columns:1fr;}
+    aside{position:relative; height:auto;}
+    body{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#06110c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r="0.8" fill="#06110c" stroke="none"/><circle cx="7" cy="16.5" r="0.8" fill="#06110c" stroke="none"/></svg>
+    </div>
+    <div class="label">
+      <div class="title">Homelab</div>
+      <div class="sub">Command Center</div>
+    </div>
+  </div>
+
+  <nav>
+    <a href="#" class="active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a href="tasks-api-tester.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+      Tasks
+    </a>
+    <a href="notes-board.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 16h5"/></svg>
+      Notes
+    </a>
+    <a href="nas-browser.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="7" rx="1.5"/><rect x="2.5" y="13" width="19" height="7" rx="1.5"/><circle cx="6.5" cy="7.5" r="0.6" fill="currentColor" stroke="none"/><circle cx="6.5" cy="16.5" r="0.6" fill="currentColor" stroke="none"/></svg>
+      NAS
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="dot"></span>
+    <span id="footerStatus">All systems nominal</span>
+  </div>
+</aside>
+
+<main>
+  <div class="eyebrow" id="todayDate">—</div>
+  <h1 class="greeting" id="greeting">Good evening, Commander</h1>
+  <p class="subtitle" id="subtitle">Loading current status…</p>
+
+  <div class="card-row">
+    <a class="app-card" href="tasks-api-tester.html">
+      <div class="top-row">
+        <div class="icon-wrap icon-tasks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+      </div>
+      <div>
+        <div class="name">Tasks</div>
+        <div class="stat" id="taskStat">—</div>
+      </div>
+    </a>
+
+    <a class="app-card" href="notes-board.html">
+      <div class="top-row">
+        <div class="icon-wrap icon-notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 16h5"/></svg>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+      </div>
+      <div>
+        <div class="name">Notes</div>
+        <div class="stat" id="notesStat">—</div>
+      </div>
+    </a>
+
+    <a class="app-card" href="nas-browser.html">
+      <div class="top-row">
+        <div class="icon-wrap icon-nas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="7" rx="1.5"/><rect x="2.5" y="13" width="19" height="7" rx="1.5"/><circle cx="6.5" cy="7.5" r="0.6" fill="currentColor" stroke="none"/><circle cx="6.5" cy="16.5" r="0.6" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></div>
+      </div>
+      <div>
+        <div class="name">NAS</div>
+        <div class="stat" id="nasStat">—</div>
+      </div>
+    </a>
+
+    <div class="app-card" style="cursor:default;">
+      <div class="top-row">
+        <div class="icon-wrap icon-metrics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 7 4-16 2 9h6"/></svg>
+        </div>
+      </div>
+      <div>
+        <div class="name">Metrics</div>
+        <div class="stat">Not built yet</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 3v3M16 3v3"/></svg>
+          <span id="calMonthLabel">—</span>
+        </div>
+        <div class="meta" id="calMeta">—</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="side-stack">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-8z"/></svg>
+            System
+          </div>
+          <span class="status-pill">Healthy</span>
+        </div>
+        <div class="note-placeholder" style="margin-top:0;">
+          No metrics endpoint yet — these are placeholder values until a system-stats API is built.
+        </div>
+        <div class="stat-row" style="margin-top:14px;">
+          <div class="row-top"><span class="label">CPU Load</span><span class="value">23%</span></div>
+          <div class="bar-track"><div class="bar-fill blue" style="width:23%"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="row-top"><span class="label">Uptime</span><span class="value">42d 12h</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="7" rx="1.5"/><rect x="2.5" y="13" width="19" height="7" rx="1.5"/></svg>
+            Storage
+          </div>
+          <a href="nas-browser.html" style="font-size:11.5px; color:var(--accent-amber); text-decoration:none;">Open NAS</a>
+        </div>
+        <div class="stat-row">
+          <div class="row-top"><span class="label">NAS pool</span><span class="value" id="storageValue">—</span></div>
+          <div class="bar-track"><div class="bar-fill amber" id="storageBar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const TASKS_URL = 'http://localhost:8080/api/tasks';
+const NOTES_URL = 'http://localhost:8080/api/notes';
+const NAS_URL = 'http://localhost:8080/api/nas';
+
+function fmtBytes(bytes){
+  if(bytes < 1024**3) return (bytes/1024/1024).toFixed(0) + ' MB';
+  if(bytes < 1024**4) return (bytes/1024/1024/1024).toFixed(1) + ' GB';
+  return (bytes/1024**4).toFixed(2) + ' TB';
+}
+
+function setGreeting(){
+  const now = new Date();
+  const hour = now.getHours();
+  const greetingWord = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = `${greetingWord}, Commander`;
+  document.getElementById('todayDate').textContent = now.toLocaleDateString(undefined, {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  }).toUpperCase();
+}
+
+async function loadTasksSummary(){
+  try{
+    const tasks = await (await fetch(TASKS_URL)).json();
+    const open = tasks.filter(t=>!t.completed).length;
+    const important = tasks.filter(t=>t.important && !t.completed).length;
+    document.getElementById('taskStat').textContent = `${open} open · ${important} important`;
+    return tasks;
+  }catch(e){
+    document.getElementById('taskStat').textContent = 'offline';
+    return [];
+  }
+}
+
+async function loadNotesSummary(){
+  try{
+    const notes = await (await fetch(NOTES_URL)).json();
+    const pinned = notes.filter(n=>n.pinned).length;
+    document.getElementById('notesStat').textContent = `${notes.length} notes · ${pinned} pinned`;
+  }catch(e){
+    document.getElementById('notesStat').textContent = 'offline';
+  }
+}
+
+async function loadNasSummary(){
+  try{
+    const info = await (await fetch(NAS_URL + '/storage-info')).json();
+    const pct = Math.round((info.usedBytes / info.totalBytes) * 100);
+    document.getElementById('nasStat').textContent = `${pct}% used`;
+    document.getElementById('storageValue').textContent = `${fmtBytes(info.usedBytes)} / ${fmtBytes(info.totalBytes)}`;
+    document.getElementById('storageBar').style.width = pct + '%';
+  }catch(e){
+    document.getElementById('nasStat').textContent = 'offline';
+    document.getElementById('storageValue').textContent = 'unavailable';
+  }
+}
+
+function renderCalendar(tasksWithDue){
+  const now = new Date();
+  const year = now.getFullYear(), month = now.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthLabel = now.toLocaleDateString(undefined, {month:'long', year:'numeric'});
+  document.getElementById('calMonthLabel').textContent = monthLabel;
+
+  const dueDates = new Set(
+    (tasksWithDue || [])
+      .filter(t => t.dueDate && !t.completed)
+      .map(t => t.dueDate)
+  );
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  ['S','M','T','W','T','F','S'].forEach(d=>{
+    const el = document.createElement('div');
+    el.className = 'dow'; el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  for(let i=0;i<firstDay;i++){
+    const el = document.createElement('div');
+    el.className = 'cal-cell empty';
+    grid.appendChild(el);
+  }
+
+  let daysWithTasks = 0;
+  for(let day=1; day<=daysInMonth; day++){
+    const el = document.createElement('div');
+    const isToday = day === now.getDate();
+    el.className = 'cal-cell' + (isToday ? ' today' : '');
+    el.textContent = day;
+
+    const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    if(dueDates.has(iso)){
+      daysWithTasks++;
+      const dot = document.createElement('div');
+      dot.className = 'task-dot';
+      el.appendChild(dot);
+    }
+    grid.appendChild(el);
+  }
+
+  document.getElementById('calMeta').textContent = `${daysWithTasks} day${daysWithTasks===1?'':'s'} with tasks`;
+}
+
+async function init(){
+  setGreeting();
+  const tasks = await loadTasksSummary();
+  await loadNotesSummary();
+  await loadNasSummary();
+  renderCalendar(tasks);
+
+  const openCount = tasks.filter(t=>!t.completed).length;
+  const importantCount = tasks.filter(t=>t.important && !t.completed).length;
+  document.getElementById('subtitle').textContent = openCount > 0
+    ? `You have ${openCount} open task${openCount===1?'':'s'}${importantCount ? `, ${importantCount} marked important` : ''}. Everything else looks quiet.`
+    : `Nothing pending right now. Everything looks quiet.`;
+}
+
+init();
+</script>
+</body>
+</html>
