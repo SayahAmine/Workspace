@@ -4,6 +4,16 @@
 ## Project Overview
 This project, named "Workspace," is a Spring Boot application designed to provide a HomeLab app for managing various functionalities. It includes modules for authentication, dashboard features, and common utilities. A key feature is the `apps` module, which houses distinct RESTful services for managing tasks, notes, and network-attached storage (NAS) operations. The application uses an H2 database for data persistence and provides a flexible file storage mechanism.
 
+
+## Screenshot of the UI
+<img width="1920" height="1080" alt="Screenshot From 2026-07-24 23-53-19" src="https://github.com/user-attachments/assets/f26a1f45-c9bb-4b69-978c-d146d5a20b6e" />
+<img width="1920" height="1080" alt="Screenshot From 2026-07-24 23-53-24" src="https://github.com/user-attachments/assets/1aaec271-a3db-4aff-ab5e-f702673ff9b1" />
+<img width="1920" height="1080" alt="Screenshot From 2026-07-24 23-53-28" src="https://github.com/user-attachments/assets/6661a1e9-4481-4bfe-aacf-ff520001b04b" />
+
+<img width="1920" height="1080" alt="Screenshot From 2026-07-24 23-53-33" src="https://github.com/user-attachments/assets/5c9594af-5aa1-4022-ac07-be2b982d941a" />
+
+
+
 ## Technologies Used
 *   **Spring Boot**: The foundational framework for building the application, enabling rapid development of production-ready Spring applications.
 *   **Java 25**: The programming language version used, leveraging modern Java features.
@@ -98,3 +108,5 @@ Once the application is running, you can interact with its various services:
     *   **Tasks**: Endpoints for managing tasks (e.g., `http://localhost:8080/api/tasks/...`).
 
 The `nas-storage` directory at the project root will be used by the application to store files, as configured by `nas.storage.root`.
+
+
