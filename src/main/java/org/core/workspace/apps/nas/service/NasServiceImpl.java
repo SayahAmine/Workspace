@@ -10,6 +10,7 @@ import org.core.workspace.apps.nas.dto.request.CreateFolderRequest;
 import org.core.workspace.apps.nas.dto.response.BrowseResponse;
 import org.core.workspace.apps.nas.dto.response.FileResponse;
 import org.core.workspace.apps.nas.dto.response.FolderResponse;
+import org.core.workspace.apps.nas.dto.response.StorageInfoResponse;
 import org.core.workspace.apps.nas.repository.FileItemRepository;
 import org.core.workspace.apps.nas.repository.FolderRepository;
 import org.springframework.core.io.Resource;
@@ -122,5 +123,10 @@ public class NasServiceImpl implements INasService {
     private FileItem getFileOrThrow(UUID id) {
         return fileItemRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("File not found: " + id));
+    }
+
+    @Override
+    public StorageInfoResponse storageInfo() {
+        return fileStorageService.storageInfo();
     }
 }

@@ -1,5 +1,6 @@
 package org.core.workspace.apps.nas.service;
 
+import org.core.workspace.apps.nas.dto.response.StorageInfoResponse;
 import org.springframework.core.io.Resource;
 import org.core.workspace.apps.nas.dto.request.CreateFolderRequest;
 import org.core.workspace.apps.nas.dto.response.BrowseResponse;
@@ -9,6 +10,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
 public interface INasService {
+
+    StorageInfoResponse storageInfo();
 
     BrowseResponse browse(UUID folderId); // null = root
 

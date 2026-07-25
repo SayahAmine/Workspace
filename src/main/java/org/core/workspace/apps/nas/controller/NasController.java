@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.core.workspace.apps.nas.dto.request.CreateFolderRequest;
 import org.core.workspace.apps.nas.dto.response.BrowseResponse;
 import org.core.workspace.apps.nas.dto.response.FileResponse;
+import org.core.workspace.apps.nas.dto.response.StorageInfoResponse;
 import org.core.workspace.apps.nas.service.INasService;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -60,5 +61,10 @@ public class NasController {
     public ResponseEntity<Void> deleteFile(@PathVariable UUID id) {
         nasService.deleteFile(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/storage-info")
+    public ResponseEntity<StorageInfoResponse> storageInfo() {
+        return ResponseEntity.ok(nasService.storageInfo());
     }
 }

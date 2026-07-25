@@ -1,12 +1,14 @@
 package org.core.workspace.apps.nas.service;
 
 
+import org.core.workspace.apps.nas.dto.response.StorageInfoResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
@@ -60,5 +62,15 @@ public class FileStorageService {
     private String extensionOf(String filename) {
         if (filename == null || !filename.contains(".")) return "";
         return filename.substring(filename.lastIndexOf('.') + 1);
+    }
+
+
+
+    public StorageInfoResponse storageInfo() {
+        File dir = new File(rootDir);
+        dir.mkdirs();
+        long total = dir.getTotalSpace();
+        long free = dir.getFreeSpace();
+        return new StorageInfoResponse(total, total - free, free);
     }
 }
