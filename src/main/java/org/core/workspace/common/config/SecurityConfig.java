@@ -23,9 +23,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // Single local user on a trusted LAN — CSRF adds friction here for little benefit.
-                // Revisit this the moment this server is reachable from outside your network.
                 .csrf(csrf -> csrf.disable())
+                .headers(headers -> headers
+                        .frameOptions(frameOptions -> frameOptions.sameOrigin())  // ← add this line
+                )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/login.html", "/images/**", "/favicon.ico").permitAll()
                         .anyRequest().authenticated()
@@ -33,7 +34,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login.html")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/dashboard.html", true)
+                        .defaultSuccessUrl("/", true)
                         .failureUrl("/login.html?error=true")
                         .permitAll()
                 )

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Homelab · Command Center</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<style>
+  :root{
+    --bg-base:#0b0d12;
+    --glass:rgba(22,26,34,0.55);
+    --line:rgba(255,255,255,0.08);
+    --line-strong:rgba(255,255,255,0.14);
+    --text:#eef0f4;
+    --muted:#8b90a0;
+    --accent:#34d399;
+    --accent-blue:#5b9dff;
+    --font:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%; margin:0;}
+  body{
+    font-family:var(--font); color:var(--text); display:flex; flex-direction:column; height:100vh; overflow:hidden;
+    background: url('images/bg1.jpg') center/cover fixed;
+    background-size:cover; background-attachment:fixed;
+  }
+
+  .body-row{flex:1; display:flex; min-height:0;}
+
+  aside{
+    width:230px; flex-shrink:0; padding:22px 16px;
+    background:var(--glass); backdrop-filter:blur(22px) saturate(140%); -webkit-backdrop-filter:blur(22px) saturate(140%);
+    border-right:1px solid var(--line); display:flex; flex-direction:column;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:6px 8px 26px;}
+  .brand .mark{width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, var(--accent), var(--accent-blue)); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .brand .mark svg{width:20px; height:20px;}
+  .brand .label .title{font-size:14px; font-weight:700;}
+  .brand .label .sub{font-size:10px; color:var(--muted); letter-spacing:.8px; text-transform:uppercase;}
+  nav{display:flex; flex-direction:column; gap:4px;}
+  nav a{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:500; transition:background .12s, color .12s;}
+  nav a svg{width:18px; height:18px; flex-shrink:0;}
+  nav a:hover{background:rgba(255,255,255,0.05); color:var(--text);}
+  nav a.active{background:linear-gradient(135deg, rgba(52,211,153,0.18), rgba(52,211,153,0.06)); color:var(--accent); border:1px solid rgba(52,211,153,0.25);}
+  .sidebar-footer{margin-top:auto; display:flex; align-items:center; gap:8px; padding:10px 12px; font-size:12px; color:var(--muted);}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent);}
+
+  iframe{flex:1; border:none; height:100%;}
+
+  /* ---------- Persistent player bar ---------- */
+  .player-bar{
+    flex-shrink:0; padding:12px 30px;
+    background:rgba(16,19,25,0.8); backdrop-filter:blur(24px) saturate(150%); -webkit-backdrop-filter:blur(24px) saturate(150%);
+    border-top:1px solid var(--line-strong); display:flex; align-items:center; gap:20px;
+  }
+  .player-track-info{width:220px; flex-shrink:0; min-width:0;}
+  .player-track-info .title{font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .player-track-info .sub{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+  .player-controls{display:flex; align-items:center; gap:14px; flex-shrink:0;}
+  .player-controls button{background:none; border:none; color:var(--text); cursor:pointer; display:flex; align-items:center; justify-content:center;}
+  .player-controls button svg{width:18px; height:18px;}
+  .player-controls .play-btn{width:38px; height:38px; border-radius:50%; background:var(--text); color:#06110c;}
+  .player-controls .play-btn svg{width:16px; height:16px;}
+  .player-controls button:hover{opacity:.8;}
+
+  .seek-wrap{flex:1; display:flex; align-items:center; gap:10px; min-width:0;}
+  .time{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; width:38px; flex-shrink:0;}
+  .time.end{text-align:right;}
+  .seek-track{flex:1; height:5px; border-radius:3px; background:rgba(255,255,255,0.1); cursor:pointer; position:relative;}
+  .seek-fill{height:100%; border-radius:3px; background:linear-gradient(90deg, #22b98a, var(--accent));}
+
+  .volume-wrap{display:flex; align-items:center; gap:8px; width:110px; flex-shrink:0;}
+  .volume-wrap svg{width:16px; height:16px; color:var(--muted); flex-shrink:0;}
+  .volume-wrap input[type=range]{flex:1; accent-color:var(--accent);}
+
+  @media (max-width: 980px){ aside{width:180px;} .player-track-info{width:140px;} .volume-wrap{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="body-row">
+  <aside>
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#06110c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r="0.8" fill="#06110c" stroke="none"/><circle cx="7" cy="16.5" r="0.8" fill="#06110c" stroke="none"/></svg></div>
+      <div class="label"><div class="title">Homelab</div><div class="sub">Command Center</div></div>
+    </div>
+
+    <nav id="navLinks">
+      <a href="dashboard.html" target="contentFrame" class="active" data-page="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+      <a href="tasks-api-tester.html" target="contentFrame" data-page="tasks-api-tester.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>Tasks</a>
+      <a href="notes-board.html" target="contentFrame" data-page="notes-board.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 16h5"/></svg>Notes</a>
+      <a href="nas-browser.html" target="contentFrame" data-page="nas-browser.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="7" rx="1.5"/><rect x="2.5" y="13" width="19" height="7" rx="1.5"/><circle cx="6.5" cy="7.5" r="0.6" fill="currentColor" stroke="none"/><circle cx="6.5" cy="16.5" r="0.6" fill="currentColor" stroke="none"/></svg>NAS</a>
+      <a href="music-player.html" target="contentFrame" data-page="music-player.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>Music</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="dot"></span><span>All systems nominal</span>
+      <a href="/logout" target="_top" style="margin-left:auto; color:var(--muted); font-size:11px; text-decoration:none;">Logout</a>
+    </div>
+  </aside>
+
+  <iframe name="contentFrame" id="contentFrame" src="dashboard.html"></iframe>
+</div>
+
+<div class="player-bar">
+  <div class="player-track-info">
+    <div class="title" id="barTitle">Nothing playing</div>
+    <div class="sub" id="barSub">—</div>
+  </div>
+
+  <div class="player-controls">
+    <button onclick="Player.prev()" title="Previous">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM20 6L9 12l11 6z"/></svg>
+    </button>
+    <button class="play-btn" onclick="Player.toggle()" title="Play/Pause">
+      <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <button onclick="Player.next()" title="Next">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM4 6l11 6-11 6z"/></svg>
+    </button>
+  </div>
+
+  <div class="seek-wrap">
+    <span class="time" id="timeCurrent">0:00</span>
+    <div class="seek-track" id="seekTrack" onclick="Player.seekToClick(event)">
+      <div class="seek-fill" id="seekFill"></div>
+    </div>
+    <span class="time end" id="timeTotal">0:00</span>
+  </div>
+
+  <div class="volume-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+    <input type="range" id="volumeSlider" min="0" max="100" value="80" oninput="Player.setVolume(this.value)" />
+  </div>
+</div>
+
+<audio id="audioEl" preload="metadata"></audio>
+
+<script>
+const MUSIC_API = '/api/music';
+const WS_URL = window.location.origin + '/ws';
+
+function fmtTime(seconds){
+  if(!isFinite(seconds) || seconds < 0) seconds = 0;
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+// ---------- Persistent Player: owns the one <audio> element for the whole app ----------
+window.Player = (function(){
+  const audio = document.getElementById('audioEl');
+  let queue = [];
+  let currentTrack = null;
+  const changeListeners = [];
+  let stompClient = null;
+
+  function notify(){ changeListeners.forEach(fn => { try{ fn(); }catch(e){} }); }
+
+  function updateBarUI(){
+    document.getElementById('barTitle').textContent = currentTrack ? currentTrack.title : 'Nothing playing';
+    document.getElementById('barSub').textContent = currentTrack
+      ? ([currentTrack.artist, currentTrack.album].filter(Boolean).join(' · ') || 'Unknown artist')
+      : '—';
+    document.getElementById('playIcon').innerHTML = (!audio.paused && currentTrack)
+      ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  }
+
+  function updateBarProgress(){
+    document.getElementById('timeCurrent').textContent = fmtTime(audio.currentTime);
+    document.getElementById('timeTotal').textContent = fmtTime(audio.duration);
+    const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+    document.getElementById('seekFill').style.width = pct + '%';
+  }
+
+  function publish(topic, body){
+    if(stompClient && stompClient.connected) stompClient.send(topic, {}, JSON.stringify(body));
+  }
+
+  function forwardNowPlayingToDashboard(){
+    // Only meaningful if the Dashboard page happens to be the one loaded in the iframe right now.
+    try{
+      const frame = document.getElementById('contentFrame');
+      if(frame && frame.contentWindow && frame.contentWindow.renderNowPlaying){
+        frame.contentWindow.renderNowPlaying({
+          currentTrackId: currentTrack ? currentTrack.id : null,
+          playing: !audio.paused && !!currentTrack,
+          positionSeconds: audio.currentTime
+        });
+      }
+    }catch(e){ /* cross-page timing — safe to ignore */ }
+  }
+
+  audio.addEventListener('play', ()=>{ updateBarUI(); notify(); publish('/app/playback/play', {trackId: currentTrack?.id, positionSeconds: audio.currentTime}); forwardNowPlayingToDashboard(); });
+  audio.addEventListener('pause', ()=>{ updateBarUI(); notify(); publish('/app/playback/pause', {}); forwardNowPlayingToDashboard(); });
+  audio.addEventListener('timeupdate', updateBarProgress);
+  audio.addEventListener('ended', ()=> next());
+  audio.addEventListener('loadedmetadata', ()=>{
+    updateBarProgress();
+    if(currentTrack && (!currentTrack.durationSeconds || currentTrack.durationSeconds === 0)){
+      fetch(`${MUSIC_API}/tracks/${currentTrack.id}`, {
+        method:'PATCH', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({durationSeconds: Math.round(audio.duration)})
+      }).catch(()=>{});
+    }
+  });
+
+  function setQueue(tracks){
+    queue = tracks;
+    if(currentTrack && !queue.find(t => t.id === currentTrack.id)){
+      audio.pause(); audio.src = ''; currentTrack = null; updateBarUI(); notify();
+    }
+  }
+
+  function indexOfCurrent(){
+    return currentTrack ? queue.findIndex(t => t.id === currentTrack.id) : -1;
+  }
+
+  function playAt(index){
+    if(index < 0 || index >= queue.length) return;
+    currentTrack = queue[index];
+    audio.src = `${MUSIC_API}/tracks/${currentTrack.id}/stream`;
+    audio.play();
+  }
+
+  function next(){ if(queue.length) playAt((indexOfCurrent() + 1 + queue.length) % queue.length); }
+  function prev(){ if(queue.length) playAt((indexOfCurrent() - 1 + queue.length) % queue.length); }
+
+  function toggle(){
+    if(!currentTrack){ if(queue.length) playAt(0); return; }
+    if(audio.paused) audio.play(); else audio.pause();
+  }
+
+  function seekToClick(e){
+    if(!audio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    audio.currentTime = pct * audio.duration;
+    publish('/app/playback/seek', {positionSeconds: audio.currentTime});
+  }
+
+  function setVolume(v){ audio.volume = v / 100; }
+
+  function connectWs(){
+    const socket = new SockJS(WS_URL);
+    stompClient = Stomp.over(socket);
+    stompClient.debug = null;
+    stompClient.connect({}, ()=>{
+      // Inbound metrics/playback broadcasts are informational only — they update whatever
+      // page happens to be showing (e.g. Dashboard's Now Playing card). They never trigger
+      // local audio playback; this tab's audio element only ever plays what the user chose here.
+      stompClient.subscribe('/topic/metrics', msg => {
+        try{
+          const frame = document.getElementById('contentFrame');
+          if(frame.contentWindow.renderMetrics) frame.contentWindow.renderMetrics(JSON.parse(msg.body));
+        }catch(e){}
+      });
+      stompClient.subscribe('/topic/playback', msg => {
+        try{
+          const frame = document.getElementById('contentFrame');
+          if(frame.contentWindow.renderNowPlaying) frame.contentWindow.renderNowPlaying(JSON.parse(msg.body));
+        }catch(e){}
+      });
+    }, ()=> setTimeout(connectWs, 3000));
+  }
+  connectWs();
+
+  return {
+    setQueue, playAt, next, prev, toggle, seekToClick, setVolume,
+    getCurrentTrackId: ()=> currentTrack ? currentTrack.id : null,
+    isPlaying: ()=> !audio.paused && !!currentTrack,
+    onChange: (fn) => changeListeners.push(fn)
+  };
+})();
+
+// ---------- Sidebar active-state sync with whatever the iframe is currently showing ----------
+const contentFrame = document.getElementById('contentFrame');
+contentFrame.addEventListener('load', () => {
+  try{
+    const path = contentFrame.contentWindow.location.pathname.split('/').pop();
+    document.querySelectorAll('#navLinks a').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === path);
+    });
+  }catch(e){ /* ignore during transient navigation */ }
+});
+</script>
+</body>
+</html>

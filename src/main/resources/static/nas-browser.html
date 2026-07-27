@@ -22,8 +22,9 @@
   html,body{height:100%;}
   body{
     margin:0; font-family:var(--font); color:var(--text); display:flex; min-height:100vh;
-    background:
-            url('images/bg1.jpg') center/cover fixed;
+    background: url('images/bg1.jpg') center/cover fixed;
+    background-size:cover; background-attachment:fixed;
+  }
 
   aside{
     width:230px; flex-shrink:0; padding:22px 16px;
@@ -129,20 +130,6 @@
 </head>
 <body>
 
-<aside>
-  <div class="brand">
-    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#06110c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r="0.8" fill="#06110c" stroke="none"/><circle cx="7" cy="16.5" r="0.8" fill="#06110c" stroke="none"/></svg></div>
-    <div class="label"><div class="title">Homelab</div><div class="sub">Command Center</div></div>
-  </div>
-  <nav>
-    <a href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
-    <a href="tasks-api-tester.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>Tasks</a>
-    <a href="notes-board.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 16h5"/></svg>Notes</a>
-    <a href="nas-browser.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="7" rx="1.5"/><rect x="2.5" y="13" width="19" height="7" rx="1.5"/><circle cx="6.5" cy="7.5" r="0.6" fill="currentColor" stroke="none"/><circle cx="6.5" cy="16.5" r="0.6" fill="currentColor" stroke="none"/></svg>NAS</a>
-  </nav>
-  <div class="sidebar-footer"><span class="dot"></span><span>All systems nominal</span></div>
-</aside>
-
 <main>
   <div class="top-row">
     <div>
@@ -197,7 +184,7 @@
 </div>
 
 <script>
-const API = 'http://localhost:8080/api/nas';
+const API = '/api/nas';
 let currentFolderId = null;
 
 function setStatus(ok, msg){

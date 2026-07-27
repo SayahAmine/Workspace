@@ -1,127 +1,113 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Homelab · Notes</title>
-  <style>
-    :root{
-      --bg-base:#0b0d12;
-      --glass:rgba(22,26,34,0.55);
-      --line:rgba(255,255,255,0.08);
-      --line-strong:rgba(255,255,255,0.14);
-      --text:#eef0f4;
-      --muted:#8b90a0;
-      --accent:#34d399;
-      --accent-blue:#5b9dff;
-      --accent-amber:#e8b64c;
-      --accent-red:#ff6b6b;
-      --font:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --radius:16px;
-    }
-    *{box-sizing:border-box;}
-    html,body{height:100%;}
-    body{
-      margin:0; font-family:var(--font); color:var(--text); display:flex; min-height:100vh;
-      background:
-              url('images/bg1.jpg') center/cover fixed;
-    }
+<meta charset="UTF-8">
+<title>Homelab · Notes</title>
+<style>
+  :root{
+    --bg-base:#0b0d12;
+    --glass:rgba(22,26,34,0.55);
+    --line:rgba(255,255,255,0.08);
+    --line-strong:rgba(255,255,255,0.14);
+    --text:#eef0f4;
+    --muted:#8b90a0;
+    --accent:#34d399;
+    --accent-blue:#5b9dff;
+    --accent-amber:#e8b64c;
+    --accent-red:#ff6b6b;
+    --font:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:var(--font); color:var(--text); display:flex; min-height:100vh;
+    background: url('images/bg1.jpg') center/cover fixed;
+    background-size:cover; background-attachment:fixed;
+  }
 
-    aside{
-      width:230px; flex-shrink:0; padding:22px 16px;
-      background:var(--glass); backdrop-filter:blur(12px) saturate(130%); -webkit-backdrop-filter:blur(12px) saturate(130%);
-      border-right:1px solid var(--line); display:flex; flex-direction:column;
-      position:sticky; top:0; height:100vh;
-    }
-    .brand{display:flex; align-items:center; gap:10px; padding:6px 8px 26px;}
-    .brand .mark{width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, var(--accent), var(--accent-blue)); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
-    .brand .mark svg{width:20px; height:20px;}
-    .brand .label .title{font-size:14px; font-weight:700;}
-    .brand .label .sub{font-size:10px; color:var(--muted); letter-spacing:.8px; text-transform:uppercase;}
-    nav{display:flex; flex-direction:column; gap:4px;}
-    nav a{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:500; transition:background .12s, color .12s;}
-    nav a svg{width:18px; height:18px; flex-shrink:0;}
-    nav a:hover{background:rgba(255,255,255,0.05); color:var(--text);}
-    nav a.active{background:linear-gradient(135deg, rgba(52,211,153,0.18), rgba(52,211,153,0.06)); color:var(--accent); border:1px solid rgba(52,211,153,0.25);}
-    .sidebar-footer{margin-top:auto; display:flex; align-items:center; gap:8px; padding:10px 12px; font-size:12px; color:var(--muted);}
-    .dot{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent);}
+  aside{
+    width:230px; flex-shrink:0; padding:22px 16px;
+    background:var(--glass); backdrop-filter:blur(12px) saturate(130%); -webkit-backdrop-filter:blur(12px) saturate(130%);
+    border-right:1px solid var(--line); display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:6px 8px 26px;}
+  .brand .mark{width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, var(--accent), var(--accent-blue)); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .brand .mark svg{width:20px; height:20px;}
+  .brand .label .title{font-size:14px; font-weight:700;}
+  .brand .label .sub{font-size:10px; color:var(--muted); letter-spacing:.8px; text-transform:uppercase;}
+  nav{display:flex; flex-direction:column; gap:4px;}
+  nav a{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:500; transition:background .12s, color .12s;}
+  nav a svg{width:18px; height:18px; flex-shrink:0;}
+  nav a:hover{background:rgba(255,255,255,0.05); color:var(--text);}
+  nav a.active{background:linear-gradient(135deg, rgba(52,211,153,0.18), rgba(52,211,153,0.06)); color:var(--accent); border:1px solid rgba(52,211,153,0.25);}
+  .sidebar-footer{margin-top:auto; display:flex; align-items:center; gap:8px; padding:10px 12px; font-size:12px; color:var(--muted);}
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent);}
 
-    main{flex:1; padding:32px 40px 60px;}
-    .eyebrow{font-size:12px; letter-spacing:1.2px; color:var(--muted); text-transform:uppercase; font-weight:600;}
-    h1{font-size:32px; font-weight:700; margin:6px 0 10px; letter-spacing:-.3px;}
-    p.subtitle{color:var(--muted); font-size:14.5px; margin:0 0 26px; max-width:600px;}
-    .conn-status{font-size:11px; color:var(--muted); margin:-14px 0 22px;}
-    .conn-status.err{color:var(--accent-red);}
+  main{flex:1; padding:32px 40px 60px;}
+  .eyebrow{font-size:12px; letter-spacing:1.2px; color:var(--muted); text-transform:uppercase; font-weight:600;}
+  h1{font-size:32px; font-weight:700; margin:6px 0 10px; letter-spacing:-.3px;}
+  p.subtitle{color:var(--muted); font-size:14.5px; margin:0 0 26px; max-width:600px;}
+  .conn-status{font-size:11px; color:var(--muted); margin:-14px 0 22px;}
+  .conn-status.err{color:var(--accent-red);}
 
-    .board{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:16px;}
+  .board{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:16px;}
 
-    .note-card{
-      border-radius:var(--radius); padding:18px; min-height:150px; position:relative;
-      display:flex; flex-direction:column; border:1px solid var(--line-strong);
-      backdrop-filter:blur(10px) saturate(140%); -webkit-backdrop-filter:blur(10px) saturate(140%);
-    }
+  .note-card{
+    border-radius:var(--radius); padding:18px; min-height:150px; position:relative;
+    display:flex; flex-direction:column; border:1px solid var(--line-strong);
+    backdrop-filter:blur(10px) saturate(140%); -webkit-backdrop-filter:blur(10px) saturate(140%);
+  }
 
-    .compose{
-      background:var(--glass); border:1px solid var(--line);
-    }
-    .compose textarea{
-      flex:1; background:transparent; border:none; resize:none; color:var(--text);
-      font-family:inherit; font-size:14px; outline:none; padding:0; min-height:70px;
-    }
-    .compose textarea::placeholder{color:var(--muted);}
-    .compose-footer{display:flex; align-items:center; justify-content:space-between; margin-top:12px;}
-    .swatches{display:flex; gap:6px;}
-    .swatch{width:16px; height:16px; border-radius:50%; cursor:pointer; border:2px solid transparent;}
-    .swatch.active{border-color:rgba(255,255,255,0.6);}
-    .add-btn{
-      background:linear-gradient(135deg, var(--accent), #22b98a); border:none; color:#06110c;
-      font-weight:700; padding:7px 14px; border-radius:20px; cursor:pointer; font-size:12.5px;
-      display:flex; align-items:center; gap:5px;
-    }
-    .add-btn svg{width:12px; height:12px;}
-    .add-btn:hover{opacity:.9;}
+  .compose{
+    background:var(--glass); border:1px solid var(--line);
+  }
+  .compose textarea{
+    flex:1; background:transparent; border:none; resize:none; color:var(--text);
+    font-family:inherit; font-size:14px; outline:none; padding:0; min-height:70px;
+  }
+  .compose textarea::placeholder{color:var(--muted);}
+  .compose-footer{display:flex; align-items:center; justify-content:space-between; margin-top:12px;}
+  .swatches{display:flex; gap:6px;}
+  .swatch{width:16px; height:16px; border-radius:50%; cursor:pointer; border:2px solid transparent;}
+  .swatch.active{border-color:rgba(255,255,255,0.6);}
+  .add-btn{
+    background:linear-gradient(135deg, var(--accent), #22b98a); border:none; color:#06110c;
+    font-weight:700; padding:7px 14px; border-radius:20px; cursor:pointer; font-size:12.5px;
+    display:flex; align-items:center; gap:5px;
+  }
+  .add-btn svg{width:12px; height:12px;}
+  .add-btn:hover{opacity:.9;}
 
-    .note-content{
-      flex:1; font-size:14px; line-height:1.5; outline:none; white-space:pre-wrap; word-break:break-word;
-    }
-    .note-pin{
-      position:absolute; top:12px; right:14px; width:14px; height:14px; color:var(--accent-amber); display:none;
-    }
-    .note-card.pinned .note-pin{display:block;}
+  .note-content{
+    flex:1; font-size:14px; line-height:1.5; outline:none; white-space:pre-wrap; word-break:break-word;
+  }
+  .note-pin{
+    position:absolute; top:12px; right:14px; width:14px; height:14px; color:var(--accent-amber); display:none;
+  }
+  .note-card.pinned .note-pin{display:block;}
 
-    .note-toolbar{
-      display:flex; align-items:center; justify-content:space-between; margin-top:14px;
-      opacity:0; transition:opacity .12s;
-    }
-    .note-card:hover .note-toolbar{opacity:1;}
-    .note-toolbar .swatches .swatch{width:12px; height:12px;}
-    .note-toolbar .icon-btns{display:flex; gap:4px;}
-    .note-toolbar button{
-      background:rgba(0,0,0,0.15); border:none; cursor:pointer; padding:5px; border-radius:6px;
-      display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.6);
-    }
-    .note-toolbar button svg{width:13px; height:13px;}
-    .note-toolbar button:hover{color:#fff; background:rgba(0,0,0,0.3);}
-    .note-toolbar button.pin-btn.active{color:var(--accent-amber);}
-    .note-toolbar button.pin-btn.active svg{fill:var(--accent-amber);}
+  .note-toolbar{
+    display:flex; align-items:center; justify-content:space-between; margin-top:14px;
+    opacity:0; transition:opacity .12s;
+  }
+  .note-card:hover .note-toolbar{opacity:1;}
+  .note-toolbar .swatches .swatch{width:12px; height:12px;}
+  .note-toolbar .icon-btns{display:flex; gap:4px;}
+  .note-toolbar button{
+    background:rgba(0,0,0,0.15); border:none; cursor:pointer; padding:5px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.6);
+  }
+  .note-toolbar button svg{width:13px; height:13px;}
+  .note-toolbar button:hover{color:#fff; background:rgba(0,0,0,0.3);}
+  .note-toolbar button.pin-btn.active{color:var(--accent-amber);}
+  .note-toolbar button.pin-btn.active svg{fill:var(--accent-amber);}
 
-    .empty-note{color:var(--muted); font-size:13px; grid-column:1/-1; padding:30px; text-align:center;}
-  </style>
+  .empty-note{color:var(--muted); font-size:13px; grid-column:1/-1; padding:30px; text-align:center;}
+</style>
 </head>
 <body>
-
-<aside>
-  <div class="brand">
-    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#06110c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r="0.8" fill="#06110c" stroke="none"/><circle cx="7" cy="16.5" r="0.8" fill="#06110c" stroke="none"/></svg></div>
-    <div class="label"><div class="title">Homelab</div><div class="sub">Command Center</div></div>
-  </div>
-  <nav>
-    <a href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
-    <a href="tasks-api-tester.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>Tasks</a>
-    <a href="notes-board.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 16h5"/></svg>Notes</a>
-    <a href="nas-browser.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="7" rx="1.5"/><rect x="2.5" y="13" width="19" height="7" rx="1.5"/><circle cx="6.5" cy="7.5" r="0.6" fill="currentColor" stroke="none"/><circle cx="6.5" cy="16.5" r="0.6" fill="currentColor" stroke="none"/></svg>NAS</a>
-  </nav>
-  <div class="sidebar-footer"><span class="dot"></span><span>All systems nominal</span></div>
-</aside>
 
 <main>
   <div class="eyebrow">CAPTURE</div>
@@ -133,49 +119,49 @@
 </main>
 
 <script>
-  const API = 'http://localhost:8080/api/notes';
-  const COLORS = [
-    {hex:'#1e6f5c', name:'green'},
-    {hex:'#2f5aa8', name:'blue'},
-    {hex:'#8a6a1f', name:'amber'},
-    {hex:'#7a2b3a', name:'red'}
-  ];
-  let notes = [];
-  let composeColor = COLORS[0].hex;
-  let saveTimers = {};
+const API = '/api/notes';
+const COLORS = [
+  {hex:'#1e6f5c', name:'green'},
+  {hex:'#2f5aa8', name:'blue'},
+  {hex:'#8a6a1f', name:'amber'},
+  {hex:'#7a2b3a', name:'red'}
+];
+let notes = [];
+let composeColor = COLORS[0].hex;
+let saveTimers = {};
 
-  function setStatus(ok, msg){
-    const s = document.getElementById('status');
-    s.textContent = msg;
-    s.className = 'conn-status' + (ok ? '' : ' err');
+function setStatus(ok, msg){
+  const s = document.getElementById('status');
+  s.textContent = msg;
+  s.className = 'conn-status' + (ok ? '' : ' err');
+}
+
+async function api(path, options={}){
+  const res = await fetch(API + path, {headers:{'Content-Type':'application/json'}, ...options});
+  if(!res.ok) throw new Error(res.status + ' ' + res.statusText);
+  setStatus(true, 'connected');
+  if(res.status === 204) return null;
+  return await res.json();
+}
+
+async function loadNotes(){
+  try{
+    notes = await api('');
+  }catch(e){
+    setStatus(false, 'offline — check the server');
+    notes = [];
   }
+  render();
+}
 
-  async function api(path, options={}){
-    const res = await fetch(API + path, {headers:{'Content-Type':'application/json'}, ...options});
-    if(!res.ok) throw new Error(res.status + ' ' + res.statusText);
-    setStatus(true, 'connected');
-    if(res.status === 204) return null;
-    return await res.json();
-  }
+function render(){
+  const board = document.getElementById('board');
+  board.innerHTML = '';
 
-  async function loadNotes(){
-    try{
-      notes = await api('');
-    }catch(e){
-      setStatus(false, 'offline — check the server');
-      notes = [];
-    }
-    render();
-  }
-
-  function render(){
-    const board = document.getElementById('board');
-    board.innerHTML = '';
-
-    // Compose card
-    const compose = document.createElement('div');
-    compose.className = 'note-card compose';
-    compose.innerHTML = `
+  // Compose card
+  const compose = document.createElement('div');
+  compose.className = 'note-card compose';
+  compose.innerHTML = `
     <textarea id="composeText" placeholder="Write a note..."></textarea>
     <div class="compose-footer">
       <div class="swatches" id="composeSwatches"></div>
@@ -185,32 +171,32 @@
       </button>
     </div>
   `;
-    board.appendChild(compose);
+  board.appendChild(compose);
 
-    const swEl = compose.querySelector('#composeSwatches');
-    COLORS.forEach(c=>{
-      const s = document.createElement('div');
-      s.className = 'swatch' + (c.hex===composeColor ? ' active' : '');
-      s.style.background = c.hex;
-      s.onclick = ()=>{ composeColor = c.hex; render(); document.getElementById('composeText').focus(); };
-      swEl.appendChild(s);
-    });
+  const swEl = compose.querySelector('#composeSwatches');
+  COLORS.forEach(c=>{
+    const s = document.createElement('div');
+    s.className = 'swatch' + (c.hex===composeColor ? ' active' : '');
+    s.style.background = c.hex;
+    s.onclick = ()=>{ composeColor = c.hex; render(); document.getElementById('composeText').focus(); };
+    swEl.appendChild(s);
+  });
 
-    if(notes.length === 0){
-      const empty = document.createElement('div');
-      empty.className = 'empty-note';
-      empty.textContent = 'No notes yet — write your first one above.';
-      board.appendChild(empty);
-      return;
-    }
+  if(notes.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'empty-note';
+    empty.textContent = 'No notes yet — write your first one above.';
+    board.appendChild(empty);
+    return;
+  }
 
-    notes.forEach(n=>{
-      const card = document.createElement('div');
-      card.className = 'note-card' + (n.pinned ? ' pinned' : '');
-      card.style.background = n.color;
-      card.dataset.id = n.id;
+  notes.forEach(n=>{
+    const card = document.createElement('div');
+    card.className = 'note-card' + (n.pinned ? ' pinned' : '');
+    card.style.background = n.color;
+    card.dataset.id = n.id;
 
-      card.innerHTML = `
+    card.innerHTML = `
       <svg class="note-pin" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.5 5.5L19 9l-4 3.5L16 18l-4-3-4 3 1-5.5L5 9l5.5-1.5z"/></svg>
       <div class="note-content" contenteditable="true" spellcheck="false">${escapeHtml(n.content||'')}</div>
       <div class="note-toolbar">
@@ -226,51 +212,51 @@
       </div>
     `;
 
-      const contentEl = card.querySelector('.note-content');
-      contentEl.addEventListener('input', ()=> scheduleSave(n.id, contentEl.textContent));
+    const contentEl = card.querySelector('.note-content');
+    contentEl.addEventListener('input', ()=> scheduleSave(n.id, contentEl.textContent));
 
-      board.appendChild(card);
-    });
-  }
+    board.appendChild(card);
+  });
+}
 
-  function escapeHtml(str){
-    const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
-  }
+function escapeHtml(str){
+  const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+}
 
-  async function createNote(){
-    const content = document.getElementById('composeText').value.trim();
-    if(!content) return;
-    try{
-      await api('', {method:'POST', body: JSON.stringify({content, color: composeColor})});
-      loadNotes();
-    }catch(e){ setStatus(false, 'error creating note'); }
-  }
+async function createNote(){
+  const content = document.getElementById('composeText').value.trim();
+  if(!content) return;
+  try{
+    await api('', {method:'POST', body: JSON.stringify({content, color: composeColor})});
+    loadNotes();
+  }catch(e){ setStatus(false, 'error creating note'); }
+}
 
-  function scheduleSave(id, content){
-    clearTimeout(saveTimers[id]);
-    saveTimers[id] = setTimeout(async ()=>{
-      try{ await api(`/${id}`, {method:'PUT', body: JSON.stringify({content})}); }
-      catch(e){ setStatus(false, 'error saving'); }
-    }, 500);
-  }
+function scheduleSave(id, content){
+  clearTimeout(saveTimers[id]);
+  saveTimers[id] = setTimeout(async ()=>{
+    try{ await api(`/${id}`, {method:'PUT', body: JSON.stringify({content})}); }
+    catch(e){ setStatus(false, 'error saving'); }
+  }, 500);
+}
 
-  async function setColor(id, color){
-    try{ await api(`/${id}`, {method:'PUT', body: JSON.stringify({color})}); loadNotes(); }
-    catch(e){ setStatus(false, 'error saving color'); }
-  }
+async function setColor(id, color){
+  try{ await api(`/${id}`, {method:'PUT', body: JSON.stringify({color})}); loadNotes(); }
+  catch(e){ setStatus(false, 'error saving color'); }
+}
 
-  async function togglePin(id){
-    try{ await api(`/${id}/pin`, {method:'PATCH'}); loadNotes(); }
-    catch(e){ setStatus(false, 'error pinning'); }
-  }
+async function togglePin(id){
+  try{ await api(`/${id}/pin`, {method:'PATCH'}); loadNotes(); }
+  catch(e){ setStatus(false, 'error pinning'); }
+}
 
-  async function deleteNote(id){
-    if(!confirm('Delete this note?')) return;
-    try{ await api(`/${id}`, {method:'DELETE'}); loadNotes(); }
-    catch(e){ setStatus(false, 'error deleting'); }
-  }
+async function deleteNote(id){
+  if(!confirm('Delete this note?')) return;
+  try{ await api(`/${id}`, {method:'DELETE'}); loadNotes(); }
+  catch(e){ setStatus(false, 'error deleting'); }
+}
 
-  loadNotes();
+loadNotes();
 </script>
 </body>
 </html>

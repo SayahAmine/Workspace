@@ -147,6 +147,17 @@
 
   .side-stack{display:flex; flex-direction:column; gap:18px;}
 
+  .np-track{display:flex; align-items:center; gap:12px;}
+  .np-icon{width:38px; height:38px; border-radius:9px; background:rgba(91,157,255,0.15); color:var(--accent-blue); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .np-icon svg{width:18px; height:18px;}
+  .np-info{flex:1; min-width:0;}
+  .np-title{font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .np-sub{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .np-state{font-size:10.5px; color:var(--accent); font-weight:700; text-transform:uppercase; flex-shrink:0;}
+  .np-state.paused{color:var(--muted);}
+  .np-bar-track{height:4px; border-radius:3px; background:rgba(255,255,255,0.08); margin-top:10px; overflow:hidden;}
+  .np-bar-fill{height:100%; border-radius:3px; background:linear-gradient(90deg,#22b98a,var(--accent-blue));}
+
   .note-placeholder{font-size:11.5px; color:var(--muted); margin-top:14px; line-height:1.5;}
 
   @media (max-width: 980px){
@@ -158,42 +169,6 @@
 </style>
 </head>
 <body>
-
-<aside>
-  <div class="brand">
-    <div class="mark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#06110c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r="0.8" fill="#06110c" stroke="none"/><circle cx="7" cy="16.5" r="0.8" fill="#06110c" stroke="none"/></svg>
-    </div>
-    <div class="label">
-      <div class="title">Homelab</div>
-      <div class="sub">Command Center</div>
-    </div>
-  </div>
-
-  <nav>
-    <a href="#" class="active" data-view="dashboard">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-      Dashboard
-    </a>
-    <a href="tasks-api-tester.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2.5 2.5L16 8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
-      Tasks
-    </a>
-    <a href="notes-board.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8 12h8M8 16h5"/></svg>
-      Notes
-    </a>
-    <a href="nas-browser.html">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="7" rx="1.5"/><rect x="2.5" y="13" width="19" height="7" rx="1.5"/><circle cx="6.5" cy="7.5" r="0.6" fill="currentColor" stroke="none"/><circle cx="6.5" cy="16.5" r="0.6" fill="currentColor" stroke="none"/></svg>
-      NAS
-    </a>
-  </nav>
-
-  <div class="sidebar-footer">
-    <span class="dot"></span><span>All systems nominal</span>
-    <a href="/logout" style="margin-left:auto; color:var(--muted); font-size:11px; text-decoration:none;">Logout</a>
-  </div>
-</aside>
 
 <main>
   <div class="eyebrow" id="todayDate">—</div>
@@ -248,7 +223,7 @@
       </div>
       <div>
         <div class="name">Metrics</div>
-        <div class="stat">Not built yet</div>
+        <div class="stat" id="metricsStat">—</div>
       </div>
     </div>
   </div>
@@ -266,24 +241,42 @@
     </div>
 
     <div class="side-stack">
+      <div class="panel" id="nowPlayingPanel">
+        <div class="panel-head">
+          <div class="title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+            Now Playing
+          </div>
+          <a href="music-player.html" style="font-size:11.5px; color:var(--accent-blue); text-decoration:none;">Open Music</a>
+        </div>
+        <div id="npContent">
+          <div class="note-placeholder" style="margin-top:0;">Nothing playing right now.</div>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="panel-head">
           <div class="title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-8z"/></svg>
             System
           </div>
-          <span class="status-pill">Healthy</span>
+          <span class="status-pill" id="systemStatusPill">Healthy</span>
         </div>
-        <div class="note-placeholder" style="margin-top:0;">
-          No metrics endpoint yet — these are placeholder values until a system-stats API is built.
+        <div class="stat-row" style="margin-top:2px;">
+          <div class="row-top"><span class="label">CPU Load</span><span class="value" id="cpuValue">—</span></div>
+          <div class="bar-track"><div class="bar-fill blue" id="cpuBar" style="width:0%"></div></div>
         </div>
-        <div class="stat-row" style="margin-top:14px;">
-          <div class="row-top"><span class="label">CPU Load</span><span class="value">23%</span></div>
-          <div class="bar-track"><div class="bar-fill blue" style="width:23%"></div></div>
+        <div class="stat-row" id="memRow">
+          <div class="row-top"><span class="label">Memory</span><span class="value" id="memValue">—</span></div>
+          <div class="bar-track"><div class="bar-fill green" id="memBar" style="width:0%"></div></div>
+        </div>
+        <div class="stat-row" id="tempRow" style="display:none;">
+          <div class="row-top"><span class="label">CPU Temp</span><span class="value" id="tempValue">—</span></div>
         </div>
         <div class="stat-row">
-          <div class="row-top"><span class="label">Uptime</span><span class="value">42d 12h</span></div>
+          <div class="row-top"><span class="label">Uptime</span><span class="value" id="uptimeValue">—</span></div>
         </div>
+        <div class="note-placeholder" id="osLabel" style="margin-top:0;"></div>
       </div>
 
       <div class="panel">
@@ -304,9 +297,12 @@
 </main>
 
 <script>
-const TASKS_URL = 'http://localhost:8080/api/tasks';
-const NOTES_URL = 'http://localhost:8080/api/notes';
-const NAS_URL = 'http://localhost:8080/api/nas';
+const TASKS_URL = '/api/tasks';
+const NOTES_URL = '/api/notes';
+const NAS_URL = '/api/nas';
+const METRICS_URL = '/api/metrics';
+const MUSIC_URL = '/api/music';
+const WS_URL = window.location.origin + '/ws';
 
 function fmtBytes(bytes){
   if(bytes < 1024**3) return (bytes/1024/1024).toFixed(0) + ' MB';
@@ -358,6 +354,91 @@ async function loadNasSummary(){
     document.getElementById('nasStat').textContent = 'offline';
     document.getElementById('storageValue').textContent = 'unavailable';
   }
+}
+
+function fmtUptime(totalSeconds){
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  if(days > 0) return `${days}d ${hours}h`;
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  return `${hours}h ${minutes}m`;
+}
+
+function renderMetrics(m){
+  if(m.cpuLoadPercent >= 0){
+    document.getElementById('cpuValue').textContent = m.cpuLoadPercent.toFixed(0) + '%';
+    document.getElementById('cpuBar').style.width = m.cpuLoadPercent + '%';
+  } else {
+    document.getElementById('cpuValue').textContent = 'n/a';
+  }
+
+  const memPct = Math.round((m.memoryUsedBytes / m.memoryTotalBytes) * 100);
+  document.getElementById('memValue').textContent = `${fmtBytes(m.memoryUsedBytes)} / ${fmtBytes(m.memoryTotalBytes)}`;
+  document.getElementById('memBar').style.width = memPct + '%';
+
+  if(m.cpuTempCelsius !== null && m.cpuTempCelsius !== undefined){
+    document.getElementById('tempRow').style.display = '';
+    document.getElementById('tempValue').textContent = m.cpuTempCelsius.toFixed(0) + ' °C';
+  }
+
+  document.getElementById('uptimeValue').textContent = fmtUptime(m.uptimeSeconds);
+  document.getElementById('osLabel').textContent = m.osName;
+  document.getElementById('metricsStat').textContent = `${m.cpuLoadPercent >= 0 ? m.cpuLoadPercent.toFixed(0)+'% CPU' : 'live'} · ${fmtUptime(m.uptimeSeconds)}`;
+  document.getElementById('systemStatusPill').textContent = 'Healthy';
+}
+
+async function loadMetricsOnce(){
+  // One-time fetch so the panel isn't empty while the WebSocket connects.
+  // After connectWs() succeeds, live pushes from /topic/metrics take over — no more polling.
+  try{
+    const m = await (await fetch(METRICS_URL)).json();
+    renderMetrics(m);
+  }catch(e){
+    document.getElementById('metricsStat').textContent = 'offline';
+    document.getElementById('systemStatusPill').textContent = 'Unreachable';
+  }
+}
+
+// ---------- Now Playing (live via WebSocket) ----------
+let trackLookup = {};
+
+async function loadTrackLookup(){
+  try{
+    const tracks = await (await fetch(MUSIC_URL + '/tracks')).json();
+    trackLookup = Object.fromEntries(tracks.map(t => [t.id, t]));
+  }catch(e){ trackLookup = {}; }
+}
+
+function renderNowPlaying(state){
+  const el = document.getElementById('npContent');
+  if(!state || !state.currentTrackId){
+    el.innerHTML = '<div class="note-placeholder" style="margin-top:0;">Nothing playing right now.</div>';
+    return;
+  }
+  const track = trackLookup[state.currentTrackId];
+  const title = track ? track.title : 'Unknown track';
+  const sub = track ? [track.artist, track.album].filter(Boolean).join(' · ') || 'Unknown artist' : '';
+  const duration = track ? track.durationSeconds : 0;
+  const pct = duration ? Math.min(100, (state.positionSeconds / duration) * 100) : 0;
+
+  el.innerHTML = `
+    <div class="np-track">
+      <div class="np-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></div>
+      <div class="np-info">
+        <div class="np-title">${title}</div>
+        <div class="np-sub">${sub}</div>
+      </div>
+      <div class="np-state ${state.playing ? '' : 'paused'}">${state.playing ? 'Playing' : 'Paused'}</div>
+    </div>
+    <div class="np-bar-track"><div class="np-bar-fill" style="width:${pct}%"></div></div>
+  `;
+}
+
+async function loadInitialPlaybackState(){
+  try{
+    const state = await (await fetch(MUSIC_URL + '/playback-state')).json();
+    renderNowPlaying(state);
+  }catch(e){ /* leave the "nothing playing" placeholder */ }
 }
 
 function renderCalendar(tasksWithDue){
@@ -413,6 +494,9 @@ async function init(){
   const tasks = await loadTasksSummary();
   await loadNotesSummary();
   await loadNasSummary();
+  await loadMetricsOnce(); // initial snapshot; the shell forwards live updates afterward
+  await loadTrackLookup();
+  await loadInitialPlaybackState();
   renderCalendar(tasks);
 
   const openCount = tasks.filter(t=>!t.completed).length;

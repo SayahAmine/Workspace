@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Homelab · Music</title>
+<style>
+  :root{
+    --bg-base:#0b0d12;
+    --glass:rgba(22,26,34,0.55);
+    --line:rgba(255,255,255,0.08);
+    --line-strong:rgba(255,255,255,0.14);
+    --text:#eef0f4;
+    --muted:#8b90a0;
+    --accent:#34d399;
+    --accent-blue:#5b9dff;
+    --accent-red:#ff6b6b;
+    --font:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:var(--font); color:var(--text); min-height:100vh;
+    background: url('images/bg1.jpg') center/cover fixed;
+    background-size:cover; background-attachment:fixed;
+  }
+
+  main{padding:32px 40px 60px;}
+  .eyebrow{font-size:12px; letter-spacing:1.2px; color:var(--muted); text-transform:uppercase; font-weight:600;}
+  h1{font-size:32px; font-weight:700; margin:6px 0 10px; letter-spacing:-.3px;}
+  p.subtitle{color:var(--muted); font-size:14.5px; margin:0 0 26px; max-width:600px;}
+
+  .layout{display:grid; grid-template-columns:300px 1fr; gap:18px; align-items:start;}
+  .panel{background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); padding:16px; backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);}
+
+  .upload-label{font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:12px;}
+  .upload-form{display:flex; flex-direction:column; gap:8px;}
+  .upload-form input{
+    background:rgba(10,12,16,0.5); border:1px solid var(--line); color:var(--text);
+    padding:9px 11px; border-radius:9px; font-size:13px; font-family:inherit; width:100%;
+  }
+  .upload-form input::placeholder{color:var(--muted);}
+  .upload-form label.file-drop{
+    border:1px dashed var(--line-strong); border-radius:9px; padding:14px; text-align:center;
+    font-size:12.5px; color:var(--muted); cursor:pointer; display:block;
+  }
+  .upload-form label.file-drop:hover{border-color:var(--accent); color:var(--text);}
+  .upload-form input[type=file]{display:none;}
+  .upload-form button{
+    margin-top:2px; background:linear-gradient(135deg, var(--accent), #22b98a); border:none; color:#06110c;
+    font-weight:700; padding:10px; border-radius:9px; cursor:pointer; font-size:13px;
+  }
+  .upload-form button:hover{opacity:.92;}
+  .upload-progress{font-size:11.5px; color:var(--muted); margin-top:4px; display:none;}
+  .upload-progress.show{display:block;}
+
+  .track-list{display:flex; flex-direction:column; gap:8px;}
+  .track-row{
+    background:var(--glass); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+    display:flex; align-items:center; gap:14px; cursor:pointer; backdrop-filter:blur(14px) saturate(130%); -webkit-backdrop-filter:blur(14px) saturate(130%);
+  }
+  .track-row:hover{border-color:var(--line-strong);}
+  .track-row.playing{border-color:var(--accent); background:rgba(52,211,153,0.08);}
+  .track-play-icon{
+    width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.06); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; color:var(--muted);
+  }
+  .track-row.playing .track-play-icon{background:var(--accent); color:#06110c;}
+  .track-play-icon svg{width:14px; height:14px;}
+  .track-info{flex:1; min-width:0;}
+  .track-title{font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .track-sub{font-size:11.5px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .track-duration{font-size:11.5px; color:var(--muted); flex-shrink:0; font-variant-numeric:tabular-nums;}
+  .track-delete{
+    background:none; border:none; color:var(--muted); cursor:pointer; padding:4px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .1s;
+  }
+  .track-row:hover .track-delete{opacity:1;}
+  .track-delete:hover{color:var(--accent-red);}
+  .track-delete svg{width:15px; height:15px;}
+
+  .empty{color:var(--muted); font-size:13px; padding:40px; text-align:center;}
+
+  @media (max-width: 980px){ .layout{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<main>
+  <div class="eyebrow">LISTEN</div>
+  <h1>Music</h1>
+  <p class="subtitle">Your library, streamed straight from disk. Playback keeps going even if you switch pages.</p>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="upload-label">Upload track</div>
+      <form class="upload-form" onsubmit="uploadTrack(event)">
+        <label class="file-drop" id="fileDropLabel" for="f-file">Choose an audio file…</label>
+        <input type="file" id="f-file" accept="audio/*" required onchange="onFileChosen(event)" />
+        <input id="f-title" placeholder="Title (optional)" />
+        <input id="f-artist" placeholder="Artist (optional)" />
+        <input id="f-album" placeholder="Album (optional)" />
+        <button type="submit">Upload</button>
+        <div class="upload-progress" id="uploadProgress">Uploading…</div>
+      </form>
+    </div>
+
+    <div class="track-list" id="trackList"></div>
+  </div>
+</main>
+
+<script>
+const API = '/api/music';
+let tracks = [];
+
+function escapeHtml(str){ const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
+function fmtTime(seconds){
+  if(!isFinite(seconds) || seconds < 0) seconds = 0;
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+async function loadTracks(){
+  try{
+    tracks = await (await fetch(API + '/tracks')).json();
+  }catch(e){ tracks = []; }
+  // Hand the ordered list to the shell so next/prev and now-playing know the queue.
+  if(window.parent && window.parent.Player) window.parent.Player.setQueue(tracks);
+  renderTrackList();
+}
+
+function renderTrackList(){
+  const el = document.getElementById('trackList');
+  if(tracks.length === 0){
+    el.innerHTML = '<div class="empty">No tracks yet — upload one to get started.</div>';
+    return;
+  }
+  const currentId = window.parent && window.parent.Player ? window.parent.Player.getCurrentTrackId() : null;
+  const isPlaying = window.parent && window.parent.Player ? window.parent.Player.isPlaying() : false;
+
+  el.innerHTML = tracks.map((t, i)=>{
+    const active = t.id === currentId;
+    return `
+    <div class="track-row ${active ? 'playing' : ''}" onclick="playTrackAt(${i})">
+      <div class="track-play-icon">
+        ${active && isPlaying
+          ? `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>`
+          : `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`}
+      </div>
+      <div class="track-info">
+        <div class="track-title">${escapeHtml(t.title)}</div>
+        <div class="track-sub">${escapeHtml([t.artist, t.album].filter(Boolean).join(' · ') || 'Unknown artist')}</div>
+      </div>
+      <div class="track-duration">${t.durationSeconds ? fmtTime(t.durationSeconds) : '—'}</div>
+      <button class="track-delete" onclick="event.stopPropagation(); deleteTrack('${t.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6h12z"/></svg>
+      </button>
+    </div>
+  `;
+  }).join('');
+}
+
+function onFileChosen(e){
+  const f = e.target.files[0];
+  document.getElementById('fileDropLabel').textContent = f ? f.name : 'Choose an audio file…';
+}
+
+async function uploadTrack(e){
+  e.preventDefault();
+  const file = document.getElementById('f-file').files[0];
+  if(!file) return;
+
+  const formData = new FormData();
+  formData.append('file', file);
+  const title = document.getElementById('f-title').value;
+  const artist = document.getElementById('f-artist').value;
+  const album = document.getElementById('f-album').value;
+  if(title) formData.append('title', title);
+  if(artist) formData.append('artist', artist);
+  if(album) formData.append('album', album);
+
+  document.getElementById('uploadProgress').classList.add('show');
+  try{
+    const res = await fetch(API + '/tracks/upload', {method:'POST', body: formData});
+    if(!res.ok) throw new Error(res.status);
+    e.target.reset();
+    document.getElementById('fileDropLabel').textContent = 'Choose an audio file…';
+    await loadTracks();
+  }catch(err){
+    alert('Upload failed.');
+  }finally{
+    document.getElementById('uploadProgress').classList.remove('show');
+  }
+}
+
+async function deleteTrack(id){
+  if(!confirm('Delete this track?')) return;
+  try{
+    await fetch(`${API}/tracks/${id}`, {method:'DELETE'});
+    await loadTracks(); // Player.setQueue() inside loadTracks() clears playback if the deleted track was active
+  }catch(e){ alert('Could not delete track.'); }
+}
+
+function playTrackAt(index){
+  if(window.parent && window.parent.Player) window.parent.Player.playAt(index);
+}
+
+// Re-render whenever the shell's Player state changes (play/pause/track change/auto-advance),
+// so this page's highlighting stays in sync without needing a page reload.
+if(window.parent && window.parent.Player){
+  window.parent.Player.onChange(renderTrackList);
+}
+
+loadTracks();
+</script>
+</body>
+</html>
