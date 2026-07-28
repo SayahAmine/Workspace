@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Homelab · Weight</title>
+<style>
+  :root{
+    --bg-base:#0b0d12;
+    --glass:rgba(22,26,34,0.55);
+    --line:rgba(255,255,255,0.08);
+    --line-strong:rgba(255,255,255,0.14);
+    --text:#eef0f4;
+    --muted:#8b90a0;
+    --accent:#34d399;
+    --accent-blue:#5b9dff;
+    --accent-red:#ff6b6b;
+    --font:'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:var(--font); color:var(--text); min-height:100vh;
+    background: url('images/bg1.jpg') center/cover fixed;
+    background-size:cover; background-attachment:fixed;
+  }
+
+  main{padding:32px 40px 60px;}
+  .eyebrow{font-size:12px; letter-spacing:1.2px; color:var(--muted); text-transform:uppercase; font-weight:600;}
+  h1{font-size:32px; font-weight:700; margin:6px 0 10px; letter-spacing:-.3px;}
+  p.subtitle{color:var(--muted); font-size:14.5px; margin:0 0 26px; max-width:600px;}
+
+  .stat-row{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:20px;}
+  .stat-card{
+    background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); padding:18px;
+    backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
+  }
+  .stat-card .label{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; font-weight:600;}
+  .stat-card .value{font-size:24px; font-weight:700; margin-top:6px;}
+  .stat-card .delta{font-size:12px; margin-top:4px;}
+  .stat-card .delta.down{color:var(--accent);}
+  .stat-card .delta.up{color:var(--accent-red);}
+  .stat-card .delta.flat{color:var(--muted);}
+
+  .layout{display:grid; grid-template-columns:280px 1fr; gap:18px; align-items:start;}
+  .panel{background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); padding:16px; backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);}
+
+  .form-label{font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:12px;}
+  .add-form{display:flex; flex-direction:column; gap:8px;}
+  .add-form input{
+    background:rgba(10,12,16,0.5); border:1px solid var(--line); color:var(--text);
+    padding:9px 11px; border-radius:9px; font-size:13px; font-family:inherit; width:100%;
+  }
+  .add-form button{
+    margin-top:2px; background:linear-gradient(135deg, var(--accent), #22b98a); border:none; color:#06110c;
+    font-weight:700; padding:10px; border-radius:9px; cursor:pointer; font-size:13px;
+  }
+  .add-form button:hover{opacity:.92;}
+  .add-form .hint{font-size:11px; color:var(--muted); margin-top:2px;}
+
+  .chart-panel{margin-bottom:18px;}
+  .chart-panel .panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+  .chart-panel .title{font-size:14px; font-weight:600;}
+  .chart-panel .meta{font-size:11.5px; color:var(--muted);}
+  svg text{font-family:var(--font);}
+
+  .entry-list{display:flex; flex-direction:column; gap:6px;}
+  .entry-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:8px 12px; border-radius:9px; font-size:13px;
+  }
+  .entry-row:hover{background:rgba(255,255,255,0.04);}
+  .entry-date{color:var(--muted); width:100px; flex-shrink:0;}
+  .entry-value{flex:1; font-weight:600;}
+  .entry-delete{background:none; border:none; color:var(--muted); cursor:pointer; padding:4px; opacity:0; transition:opacity .1s;}
+  .entry-row:hover .entry-delete{opacity:1;}
+  .entry-delete:hover{color:var(--accent-red);}
+  .entry-delete svg{width:14px; height:14px;}
+
+  .empty{color:var(--muted); font-size:13px; padding:30px; text-align:center;}
+
+  @media (max-width: 980px){ .layout{grid-template-columns:1fr;} .stat-row{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<main>
+  <div class="eyebrow">HEALTH</div>
+  <h1>Weight</h1>
+  <p class="subtitle">Log a number, watch the trend. Nothing fancier than that.</p>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="label">Current</div>
+      <div class="value" id="statCurrent">—</div>
+      <div class="delta" id="statLastChange">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Since first entry</div>
+      <div class="value" id="statTotalChange">—</div>
+      <div class="delta" id="statTotalDays">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Entries logged</div>
+      <div class="value" id="statCount">—</div>
+    </div>
+  </div>
+
+  <div class="panel chart-panel">
+    <div class="panel-head">
+      <div class="title">Trend</div>
+      <div class="meta" id="chartMeta">—</div>
+    </div>
+    <div id="chartHost"></div>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="form-label">Log weight</div>
+      <form class="add-form" onsubmit="addEntry(event)">
+        <input id="f-date" type="date" required />
+        <input id="f-weight" type="number" step="0.1" min="1" placeholder="65.9" required />
+        <div class="hint">In kilograms. Logging the same date again updates it.</div>
+        <button type="submit">Save</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="form-label">History</div>
+      <div class="entry-list" id="entryList"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const API = '/api/weight';
+let entries = [];
+
+document.getElementById('f-date').valueAsDate = new Date();
+
+async function loadEntries(){
+  try{
+    entries = await (await fetch(API)).json(); // already sorted by date ascending
+  }catch(e){ entries = []; }
+  renderStats();
+  renderChart();
+  renderList();
+}
+
+function renderStats(){
+  if(entries.length === 0){
+    document.getElementById('statCurrent').textContent = '—';
+    document.getElementById('statLastChange').textContent = 'No entries yet';
+    document.getElementById('statLastChange').className = 'delta flat';
+    document.getElementById('statTotalChange').textContent = '—';
+    document.getElementById('statTotalDays').textContent = '—';
+    document.getElementById('statCount').textContent = '0';
+    return;
+  }
+
+  const latest = entries[entries.length - 1];
+  document.getElementById('statCurrent').textContent = latest.weightKg.toFixed(1) + ' kg';
+
+  if(entries.length >= 2){
+    const prev = entries[entries.length - 2];
+    const diff = latest.weightKg - prev.weightKg;
+    const el = document.getElementById('statLastChange');
+    el.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg vs previous`;
+    el.className = 'delta ' + (diff < -0.05 ? 'down' : diff > 0.05 ? 'up' : 'flat');
+  } else {
+    document.getElementById('statLastChange').textContent = 'First entry';
+    document.getElementById('statLastChange').className = 'delta flat';
+  }
+
+  const first = entries[0];
+  const totalDiff = latest.weightKg - first.weightKg;
+  const totalEl = document.getElementById('statTotalChange');
+  totalEl.textContent = `${totalDiff > 0 ? '+' : ''}${totalDiff.toFixed(1)} kg`;
+  totalEl.className = 'value';
+
+  const days = Math.round((new Date(latest.entryDate) - new Date(first.entryDate)) / 86400000);
+  document.getElementById('statTotalDays').textContent = `over ${days} day${days === 1 ? '' : 's'}`;
+
+  document.getElementById('statCount').textContent = entries.length;
+}
+
+function renderChart(){
+  const host = document.getElementById('chartHost');
+  const meta = document.getElementById('chartMeta');
+
+  if(entries.length < 2){
+    host.innerHTML = '<div class="empty">Log at least two entries to see a trend line.</div>';
+    meta.textContent = '—';
+    return;
+  }
+
+  const width = 900, height = 260, padL = 46, padR = 20, padT = 20, padB = 30;
+  const values = entries.map(e => e.weightKg);
+  const minV = Math.min(...values), maxV = Math.max(...values);
+  const range = (maxV - minV) || 1;
+  const padRange = range * 0.15 || 1; // breathing room so the line doesn't touch the edges
+  const yMin = minV - padRange, yMax = maxV + padRange;
+
+  const x = i => padL + (i / (entries.length - 1)) * (width - padL - padR);
+  const y = v => padT + (1 - (v - yMin) / (yMax - yMin)) * (height - padT - padB);
+
+  const points = entries.map((e, i) => `${x(i)},${y(e.weightKg)}`).join(' ');
+  const areaPoints = `${padL},${height - padB} ${points} ${width - padR},${height - padB}`;
+
+  const gridLines = [0, 0.5, 1].map(t => {
+    const v = yMin + t * (yMax - yMin);
+    const yy = y(v);
+    return `<line x1="${padL}" y1="${yy}" x2="${width-padR}" y2="${yy}" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <text x="${padL-8}" y="${yy+4}" text-anchor="end" font-size="10" fill="#8b90a0">${v.toFixed(1)}</text>`;
+  }).join('');
+
+  const dots = entries.map((e, i) =>
+    `<circle cx="${x(i)}" cy="${y(e.weightKg)}" r="3" fill="#34d399" stroke="#0b0d12" stroke-width="1.5">
+       <title>${e.entryDate}: ${e.weightKg.toFixed(1)} kg</title>
+     </circle>`
+  ).join('');
+
+  const labelStep = Math.max(1, Math.ceil(entries.length / 6));
+  const xLabels = entries.map((e, i) => {
+    if(i % labelStep !== 0 && i !== entries.length - 1) return '';
+    return `<text x="${x(i)}" y="${height-8}" text-anchor="middle" font-size="10" fill="#8b90a0">${e.entryDate.slice(5)}</text>`;
+  }).join('');
+
+  host.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto;">
+      <defs>
+        <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#34d399" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      <polygon points="${areaPoints}" fill="url(#areaFill)"/>
+      <polyline points="${points}" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}
+      ${xLabels}
+    </svg>
+  `;
+
+  meta.textContent = `${entries[0].entryDate} → ${entries[entries.length-1].entryDate}`;
+}
+
+function renderList(){
+  const el = document.getElementById('entryList');
+  if(entries.length === 0){
+    el.innerHTML = '<div class="empty">No entries yet.</div>';
+    return;
+  }
+  const reversed = [...entries].reverse(); // most recent first
+  el.innerHTML = reversed.map(e => `
+    <div class="entry-row">
+      <div class="entry-date">${e.entryDate}</div>
+      <div class="entry-value">${e.weightKg.toFixed(1)} kg</div>
+      <button class="entry-delete" onclick="deleteEntry('${e.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6h12z"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+async function addEntry(e){
+  e.preventDefault();
+  const entryDate = document.getElementById('f-date').value;
+  const weightKg = parseFloat(document.getElementById('f-weight').value);
+  if(!entryDate || !weightKg) return;
+
+  try{
+    await fetch(API, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({entryDate, weightKg})
+    });
+    document.getElementById('f-weight').value = '';
+    await loadEntries();
+  }catch(err){ alert('Could not save entry.'); }
+}
+
+async function deleteEntry(id){
+  if(!confirm('Delete this entry?')) return;
+  try{
+    await fetch(`${API}/${id}`, {method:'DELETE'});
+    await loadEntries();
+  }catch(e){ alert('Could not delete entry.'); }
+}
+
+loadEntries();
+</script>
+</body>
+</html>
